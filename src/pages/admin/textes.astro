@@ -1,0 +1,84 @@
+---
+import AdminNavigation from '../../components/AdminNavigation.astro';
+import ArrowIcon from '../../components/ArrowIcon.astro';
+import ContentFields from '../../components/ContentFields.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildContent, contentPages, isContentPage } from '../../lib/site-content';
+import { isAdmin, supabaseServer } from '../../lib/supabase';
+
+if (!await isAdmin(Astro.cookies, Astro.request)) return Astro.redirect('/login');
+Astro.response.headers.set('Cache-Control', 'no-store');
+const client = supabaseServer(Astro.cookies, Astro.request);
+const { data, error } = client ? await client.from('site_content').select('page,data,updated_at') : { data: null, error: true };
+const rows = (data ?? []) as { page: string; data: unknown; updated_at: string }[];
+const content = buildContent(rows);
+const requested = Astro.url.searchParams.get('page');
+const page = isContentPage(requested) ? requested : null;
+const meta = page ? contentPages.find((item) => item.key === page) : null;
+const updated = (key: string) => rows.find((row) => row.page === key)?.updated_at;
+const formatDate = (value: string) => new Intl.DateTimeFormat('fr-BE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(new Date(value));
+const errors: Record<string, string> = { save: 'L’enregistrement a échoué. La migration Supabase « site_content » est-elle appliquée ?', reset: 'La remise à zéro a échoué.', size: 'Le texte est trop long.' };
+const problem = Astro.url.searchParams.get('error');
+---
+<BaseLayout title="Textes du site">
+  <section class="page admin-page admin-texts">
+    <div class="admin-heading"><div><p class="eyebrow">Espace atelier · administration</p><h1>{meta ? meta.label : 'Textes du site'}</h1></div></div>
+    <AdminNavigation active="texts" />
+    {Astro.url.searchParams.has('saved') && <p class="notice" role="status">Textes enregistrés. Ils sont en ligne.</p>}
+    {Astro.url.searchParams.has('reset') && <p class="notice" role="status">Textes d’origine rétablis.</p>}
+    {problem && <p class="notice notice--error" role="alert">{errors[problem] ?? 'Une erreur est survenue.'}</p>}
+    {error && <p class="notice notice--error" role="alert">Impossible de lire les textes enregistrés : les textes d’origine sont affichés.</p>}
+
+    {!page && <>
+      <p class="admin-intro">Choisissez une page pour modifier ses textes. Les modifications sont en ligne dès l’enregistrement ; vous pouvez toujours revenir aux textes d’origine.</p>
+      <ul class="admin-slot-list admin-page-list">
+        {contentPages.map((item) => <li><a href={`/admin/textes?page=${item.key}`}><span><strong>{item.label}</strong><small>{updated(item.key) ? `Modifié le ${formatDate(updated(item.key)!)}` : 'Textes d’origine'}</small></span></a></li>)}
+      </ul>
+    </>}
+
+    {page && meta && <>
+      <a class="admin-back arrow-link" href="/admin/textes"><ArrowIcon /> Toutes les pages</a>
+      {meta.href && <p class="admin-intro"><a class="text-link arrow-link" href={meta.href} target="_blank">Voir la page en ligne <ArrowIcon /></a></p>}
+      <form class="admin-panel content-form" method="post" action="/api/admin/content" data-content-form>
+        <input type="hidden" name="page" value={page} />
+        <ContentFields value={content[page]} path="" name={page} />
+        <div class="content-actions"><button type="submit">Enregistrer les textes</button></div>
+      </form>
+      {updated(page) && <form class="admin-panel" method="post" action="/api/admin/content" data-confirm-form="Revenir aux textes d’origine pour cette page ?">
+        <input type="hidden" name="page" value={page} /><input type="hidden" name="intent" value="reset" />
+        <button type="submit" class="danger">Revenir aux textes d’origine</button>
+      </form>}
+    </>}
+  </section>
+</BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-content-form]');
+  let dirty = false;
+  form?.addEventListener('input', () => { dirty = true; });
+  form?.addEventListener('submit', () => { dirty = false; });
+  window.addEventListener('beforeunload', (event) => { if (dirty) event.preventDefault(); });
+  form?.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    const remove = target.closest<HTMLButtonElement>('[data-remove]');
+    if (remove) { remove.closest('[data-item]')?.remove(); dirty = true; return; }
+    const add = target.closest<HTMLButtonElement>('[data-add]');
+    if (!add) return;
+    const group = add.closest<HTMLElement>('[data-array]');
+    const items = group?.querySelector<HTMLElement>('.content-array-items');
+    const model = items?.querySelector<HTMLElement>(':scope > [data-item]:last-child');
+    if (!group || !items || !model) return;
+    const path = group.dataset.array ? `${group.dataset.array}.` : '';
+    const index = String(Date.now());
+    const copy = model.cloneNode(true) as HTMLElement;
+    const old = `f:${path}${model.dataset.index}`;
+    copy.dataset.index = index;
+    copy.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((field) => {
+      if (field.name.startsWith(old)) field.name = `f:${path}${index}${field.name.slice(old.length)}`;
+      if (field.type !== 'hidden') field.value = '';
+    });
+    items.append(copy);
+    copy.querySelector<HTMLElement>('input:not([type=hidden]), textarea')?.focus();
+    dirty = true;
+  });
+  document.querySelectorAll<HTMLFormElement>('[data-confirm-form]').forEach((element) => element.addEventListener('submit', (event) => { if (!confirm(element.dataset.confirmForm ?? '')) event.preventDefault(); }));
+</script>

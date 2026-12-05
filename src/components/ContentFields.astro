@@ -1,0 +1,69 @@
+---
+/**
+ * Formulaire récursif : un champ par texte du contenu d’une page.
+ * Les noms de champ suivent le chemin JSON (« f:intro.title », « f:sections.0.paragraphs.1 »).
+ */
+interface Props { value: unknown; path: string; name: string; depth?: number }
+
+const { value, path, name, depth = 0 } = Astro.props;
+
+const HIDDEN = new Set(['slug', 'motif', 'contactMotif', 'finalContactMotif', 'external', 'videoSrc']);
+const LABELS: Record<string, string> = {
+  eyebrow: 'Surtitre', title: 'Titre', description: 'Texte', paragraphs: 'Paragraphes', paragraph: 'Paragraphe', link: 'Texte du lien', label: 'Libellé',
+  caption: 'Légende', intro: 'Introduction', hero: 'Haut de page', titleLines: 'Lignes du grand titre', scrollLabel: 'Lien « entrer »', eggAlt: 'Description de l’œuf (accessibilité)',
+  gallery: 'Galerie', splitLinks: 'Blocs Tarot / Illustration / Ateliers', tarot: 'Tarot', illustrations: 'Illustration', workshops: 'Ateliers', about: 'Bloc « Bonjour »',
+  press: 'Bloc presse', contact: 'Bloc contact', atelier: 'Atelier', sections: 'Sections', closing: 'Phrase de conclusion', links: 'Liens', items: 'Éléments', lead: 'Chapeau',
+  practices: 'Pratiques', cards: 'Ateliers (cartes)', detail: 'Fenêtre de détail', open: 'Bouton « ouvrir »', close: 'Bouton « fermer »', practical: 'Infos pratiques',
+  workshopActions: 'Blocs du bas', dates: 'Prochaines dates', privatisation: 'Privatisation', editorial: 'Bloc éditorial', collections: 'Collections', collectionsTitle: 'Titre des collections',
+  commissionLink: 'Lien « commande »', email: 'Adresse e-mail', phone: 'Téléphone', name: 'Nom', motives: 'Mails préparés (selon la demande)', subject: 'Objet du mail', body: 'Texte du mail',
+  number: 'Numéro', status: 'Statut', offers: 'Offres', offersHeading: 'Titre des offres', bookingServices: 'Services réservables en ligne', solo: 'Consultation tarot',
+  astrologicalWheel: 'Roue astrologique', event: 'Tarot événementiel', gift: 'Bon cadeau', price: 'Prix (€)', duration: 'Durée (minutes)', pageTitles: 'Titres des onglets du navigateur',
+  tagline: 'Phrase sous le logo', copyright: 'Mention de copyright', brand: 'Logo', leading: 'Logo — début', emphasis: 'Logo — fin en italique', menu: 'Menu mobile', login: 'Connexion',
+  cta: 'Bouton principal', latest: 'Derniers projets', selection: 'Œuvres choisies', portfolio: 'Portfolio papier', downloadLink: 'Texte du lien de téléchargement',
+  projectLink: 'Lien « projet »', galleryTitle: 'Titre de la galerie', imageAlt: 'Description de l’image (accessibilité)', photoAlt: 'Description de l’image (accessibilité)',
+  direct: 'Coordonnées', choices: 'Demandes', steps: 'Étapes', buttons: 'Boutons', messages: 'Messages', confirmation: 'Confirmation', progress: 'Progression',
+  summaryLabels: 'Récapitulatif', noscript: 'Sans JavaScript', paymentOnSite: 'Mention paiement sur place', errors: 'Messages d’erreur', filters: 'Filtres', emptyState: 'Aucun résultat',
+  cardLink: 'Lien des fiches', brandSignature: 'Signature sous le logo', siteName: 'Nom du site', defaultTitle: 'Titre par défaut', defaultDescription: 'Description par défaut',
+  instagram: 'Instagram', legal: 'Mentions légales', instagramHandle: 'Instagram (affiché)', reservationLink: 'Lien réservation', service: 'Service', date: 'Date', details: 'Coordonnées',
+};
+
+const key = name.replace(/^\d+$/, '');
+const isHref = /href$/i.test(name);
+const label = /^\d+$/.test(name) ? `${Number(name) + 1}` : isHref ? 'Adresse du lien' : (LABELS[name] ?? name.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()));
+const fieldName = `f:${path}`;
+const long = typeof value === 'string' && (value.length > 90 || value.includes('\n') || ['description', 'paragraph', 'body', 'lead', 'practical'].includes(key));
+const isArray = Array.isArray(value);
+const isObject = !!value && typeof value === 'object' && !isArray;
+const hidden = HIDDEN.has(name);
+const childPath = (child: string) => (path ? `${path}.${child}` : child);
+---
+{hidden && typeof value === 'string' ? <input type="hidden" name={fieldName} value={value} />
+: hidden ? null
+: typeof value === 'string' ? (
+  <label class:list={['content-field', long && 'content-field--long']}>
+    <span>{label}</span>
+    {long ? <textarea name={fieldName} rows={Math.min(14, Math.max(3, Math.ceil(value.length / 90) + value.split('\n').length - 1))}>{value}</textarea> : <input name={fieldName} value={value} />}
+  </label>
+) : typeof value === 'number' ? (
+  <p class="content-field content-field--readonly"><span>{label}</span><strong>{value}</strong><small>Modifiable uniquement par le développeur (lié aux réservations).</small></p>
+) : isArray ? (
+  <fieldset class="content-group content-array" data-array={path}>
+    <legend>{label}</legend>
+    <input type="hidden" name={`${fieldName}.__array`} value="" />
+    <div class="content-array-items">
+      {(value as unknown[]).map((item, index) => (
+        <div class="content-array-item" data-item data-index={index}>
+          <Astro.self value={item} path={childPath(String(index))} name={String(index)} depth={depth + 1} />
+          <button type="button" class="content-remove" data-remove>Retirer</button>
+        </div>
+      ))}
+    </div>
+    <button type="button" class="content-add" data-add>Ajouter</button>
+  </fieldset>
+) : isObject ? (
+  depth === 0 ? (
+    <>{Object.entries(value as Record<string, unknown>).map(([childKey, child]) => <Astro.self value={child} path={childPath(childKey)} name={childKey} depth={depth + 1} />)}</>
+  ) : (
+    <fieldset class="content-group"><legend>{label}</legend>{Object.entries(value as Record<string, unknown>).map(([childKey, child]) => <Astro.self value={child} path={childPath(childKey)} name={childKey} depth={depth + 1} />)}</fieldset>
+  )
+) : null}

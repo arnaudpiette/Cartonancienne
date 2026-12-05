@@ -1,6 +1,17 @@
 # Modifier les contenus du site
 
-Les textes éditoriaux du site sont dans `src/content/`. Les composants et pages Astro affichent ces données sans en recopier les formulations.
+## Depuis l’espace atelier (sans toucher au code)
+
+Une fois connectée (`/login`), Séverine dispose de deux écrans :
+
+- **Textes du site** (`/admin/textes`) : chaque page (et le menu, le pied de page, les titres d’onglets…) a un formulaire avec tous ses textes. On peut ajouter ou retirer des paragraphes et des éléments de liste. L’enregistrement est en ligne immédiatement ; « Revenir aux textes d’origine » efface la version enregistrée.
+- **Images & ordre** (`/admin/medias`) : chaque emplacement d’image du site (pictos bleus, galeries, photos) est listé par page. On peut glisser-déposer pour changer l’ordre d’affichage, masquer une image, modifier titre, légende (technique), lien et description, envoyer de nouvelles images (JPEG, PNG, WebP, TIFF, HEIC — converties en WebP) et revenir aux images d’origine. L’option « Détourer et bleuter » transforme un dessin sur fond blanc en picto bleu transparent.
+
+Ces écrans nécessitent la migration `20261205231551_site_content_and_media.sql`. Les prix et durées des réservations restent modifiables uniquement dans le code (voir plus bas).
+
+## Valeurs par défaut dans le dépôt
+
+Les textes éditoriaux par défaut du site sont dans `src/content/`. Les composants et pages Astro affichent ces données sans en recopier les formulations.
 
 ## Fichiers de contenu
 
@@ -11,8 +22,8 @@ Les textes éditoriaux du site sont dans `src/content/`. Les composants et pages
 | Tarot et offres | [`src/content/tarot.json`](../src/content/tarot.json) |
 | Ateliers | [`src/content/ateliers.json`](../src/content/ateliers.json) |
 | Contact et modèles de messages | [`src/content/contact.json`](../src/content/contact.json) |
-| Illustrations | [`src/content/illustrations.json`](../src/content/illustrations.json) |
-| Céramiques | [`src/content/ceramiques.json`](../src/content/ceramiques.json) |
+| Illustration | [`src/content/illustrations.json`](../src/content/illustrations.json) |
+| Céramique | [`src/content/ceramiques.json`](../src/content/ceramiques.json) |
 | Presse | [`src/content/presse.json`](../src/content/presse.json) |
 | Réservation et libellés de son parcours | [`src/content/reservation.json`](../src/content/reservation.json) |
 | Fiches des œuvres locales et textes alternatifs | [`src/content/oeuvres.json`](../src/content/oeuvres.json) |
@@ -43,13 +54,13 @@ Les messages d’erreur retournés par les API et les règles de validation rest
 
 ## Modifier un texte alternatif ou une image
 
-Les textes alternatifs des images éditoriales et des œuvres locales sont dans le JSON de la page correspondante ou dans `oeuvres.json`. Les illustrations décoratives ont volontairement un texte alternatif vide.
+Les images d’origine de chaque emplacement (fichier, titre, légende, lien, texte alternatif) sont déclarées dans `src/data/media-slots.ts`. Les pictos (dessins de Séverine détourés et teintés en bleu) sont dans `src/assets/pictos/` et ont volontairement un texte alternatif vide.
 
 Les images sources sont organisées dans `src/assets/` et sont importées ou chargées par glob statique afin qu’Astro puisse les optimiser au build. Pour remplacer une image précise :
 
 1. Placez la nouvelle image dans le dossier éditorial correspondant, sans déplacer d’autres fichiers.
 2. Pour une image importée individuellement, modifiez son import dans la page Astro concernée (par exemple `src/pages/index.astro`) et gardez son texte alternatif dans le JSON.
-3. Pour une galerie chargée par glob, placez le fichier dans le dossier correspondant : `editorial/tarot`, `editorial/presse`, `editorial/illustrations/portfolio`, `editorial/ateliers/<collection>` ou `editorial/ceramiques/<collection>`. Les noms de sous-dossiers des collections d’ateliers et de céramiques sont indiqués dans leurs JSON.
+3. Pour une galerie, placez le fichier dans `src/assets/editorial/…` puis ajoutez-le à l’emplacement voulu dans `src/data/media-slots.ts` (l’ordre de la liste est l’ordre d’affichage). Le plus simple reste l’écran `/admin/medias`.
 4. Les chemins des vidéos publiques, comme la vidéo des céramiques, sont modifiables dans `ceramiques.json`.
 5. Pour changer le visuel d’une œuvre locale du Cabinet, modifiez l’import et l’association de slug dans `src/data/artworks.ts`; son titre, sa description, son crédit et son texte alternatif restent éditables dans `oeuvres.json`.
 
@@ -84,7 +95,7 @@ Le dépôt utilise l’intégration Git de Vercel décrite dans le `README.md` :
 2. Après validation, fusionnez le changement dans `main` selon le processus Git du projet.
 3. Avant un déploiement, vérifiez le projet et l’environnement Vercel. Le réglage Node du projet Vercel doit être aligné séparément sur Node 22 ; `.nvmrc` ne modifie pas ce réglage distant.
 
-Aucun changement Supabase ni aucune migration n’est nécessaire pour modifier les fichiers éditoriaux.
+Aucun changement Supabase n’est nécessaire pour modifier les fichiers éditoriaux du dépôt. Attention : une version enregistrée depuis l’administration a priorité sur le fichier JSON pour la page concernée.
 
 ## Revenir à une version précédente
 

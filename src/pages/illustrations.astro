@@ -1,16 +1,43 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArrowIcon from '../components/ArrowIcon.astro';
-import ArtworkGallery from '../components/ArtworkGallery.astro';
+import ArtworkCard from '../components/ArtworkCard.astro';
 import EditorialGallery from '../components/EditorialGallery.astro';
-import type { ImageMetadata } from 'astro';
-import Ornament from '../components/Ornament.astro';
-import { artworks } from '../data/artworks';
-import { ornaments } from '../data/ornaments';
+import MediaImage from '../components/MediaImage.astro';
+import Picto from '../components/Picto.astro';
 import { publishedPortfolio } from '../lib/portfolio';
-import { illustrations as illustrationsContent } from '../lib/content';
+import { getSite } from '../lib/site';
+const site = await getSite(Astro);
+const { illustrations: content } = site.content;
 const remoteArtworks = await publishedPortfolio(Astro.cookies, Astro.request, 'illustration');
-const galleryArtworks = [...remoteArtworks, ...artworks.filter((local) => local.category === 'illustration' && !remoteArtworks.some((remote) => remote.slug === local.slug))];
-const portfolio = Object.entries(import.meta.glob<{ default: ImageMetadata }>('../assets/editorial/illustrations/portfolio/*.webp', { eager: true })).sort(([a], [b]) => a.localeCompare(b)).map(([, module]) => module.default);
+const cover = site.first('illustration.portfolio');
+const external = (href: string) => /^https?:\/\//.test(href);
 ---
-<BaseLayout><section class="page gallery-page ornamented-intro"><div><p class="eyebrow">{illustrationsContent.intro.eyebrow}</p><h1>{illustrationsContent.intro.title}</h1><p>{illustrationsContent.intro.description}</p></div><div class="ornament-pair"><Ornament src={ornaments.lilyPen} size="large" loading="eager" widths={[192, 288, 384, 512, 768]} sizes="(max-width: 760px) 168px, (max-width: 823px) 210px, (max-width: 1530px) 25.5vw, 390px" /></div></section><ArtworkGallery artworks={galleryArtworks} title={illustrationsContent.galleryTitle} filters={false} /><section id="portfolio" class="section editorial-section"><div class="cabinet-heading"><span aria-hidden="true"></span><p class="eyebrow">{illustrationsContent.portfolio.eyebrow}</p><span aria-hidden="true"></span></div><h2>{illustrationsContent.portfolio.title}</h2><EditorialGallery images={portfolio} label={illustrationsContent.portfolio.galleryLabel} /><p><a class="text-link arrow-link" href={illustrationsContent.portfolio.downloadHref}>{illustrationsContent.portfolio.downloadLink} <ArrowIcon /></a></p><p><a class="text-link arrow-link" href={illustrationsContent.portfolio.projectHref}>{illustrationsContent.portfolio.projectLink} <ArrowIcon /></a></p></section></BaseLayout>
+<BaseLayout>
+  <section class="page gallery-page ornamented-intro"><div><p class="eyebrow">{content.intro.eyebrow}</p><h1>{content.intro.title}</h1><p>{content.intro.description}</p><nav class="intro-subnav" aria-label="Rubriques de la page"><a href="#derniers-projets">{content.latest.eyebrow}</a><a href="#oeuvres-choisies">{content.selection.eyebrow}</a><a href="#portfolio">{content.portfolio.eyebrow}</a></nav></div><div class="ornament-pair"><Picto item={site.first('illustration.picto')} size="large" loading="eager" widths={[192, 288, 384, 512, 768]} sizes="(max-width: 760px) 168px, 390px" /></div></section>
+  <section id="derniers-projets" class="section editorial-section illustration-block" aria-labelledby="latest-title">
+    <div class="cabinet-heading"><span aria-hidden="true"></span><p class="eyebrow">{content.latest.eyebrow}</p><span aria-hidden="true"></span></div>
+    <h2 id="latest-title">{content.latest.title}</h2>
+    {content.latest.description && <p class="block-lead">{content.latest.description}</p>}
+    {content.latest.linkHref && <p><a class="text-link arrow-link" href={content.latest.linkHref} target={external(content.latest.linkHref) ? '_blank' : undefined} rel={external(content.latest.linkHref) ? 'noreferrer' : undefined}>{content.latest.link} <ArrowIcon /></a></p>}
+    <EditorialGallery items={site.media('illustration.derniers-projets')} label={content.latest.title} class="editorial-gallery--masonry" />
+  </section>
+  <section id="oeuvres-choisies" class="section editorial-section illustration-block" aria-labelledby="selection-title">
+    <div class="cabinet-heading"><span aria-hidden="true"></span><p class="eyebrow">{content.selection.eyebrow}</p><span aria-hidden="true"></span></div>
+    <h2 id="selection-title">{content.selection.title}</h2>
+    {content.selection.description && <p class="block-lead">{content.selection.description}</p>}
+    <EditorialGallery items={site.media('illustration.oeuvres-choisies')} label={content.selection.eyebrow} class="editorial-gallery--masonry" />
+    {remoteArtworks.length > 0 && <div class="work-grid">{remoteArtworks.map((artwork) => <ArtworkCard artwork={artwork} />)}</div>}
+  </section>
+  <section id="portfolio" class="section editorial-section illustration-block portfolio-block" aria-labelledby="portfolio-title">
+    <div class="cabinet-heading"><span aria-hidden="true"></span><p class="eyebrow">{content.portfolio.eyebrow}</p><span aria-hidden="true"></span></div>
+    <div class="portfolio-cover">
+      <a href={content.portfolio.downloadHref} download aria-label={content.portfolio.downloadLink}><MediaImage item={cover} widths={[480, 800, 1200]} sizes="(max-width: 760px) 90vw, 40vw" /></a>
+      <div>
+        <h2 id="portfolio-title">{content.portfolio.title}</h2>
+        <p><a class="text-link arrow-link portfolio-download" href={content.portfolio.downloadHref} download>{content.portfolio.downloadLink} <ArrowIcon /></a></p>
+        <p><a class="text-link arrow-link" href={content.portfolio.projectHref}>{content.portfolio.projectLink} <ArrowIcon /></a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

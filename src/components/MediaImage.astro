@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import type { MediaItem } from '../lib/site-media';
+
+interface Props {
+  item: MediaItem | undefined;
+  alt?: string;
+  class?: string;
+  widths?: number[];
+  sizes?: string;
+  loading?: 'eager' | 'lazy';
+  decorative?: boolean;
+}
+
+const { item, alt, class: className, widths = [480, 800, 1200], sizes = '(max-width: 700px) 100vw, 50vw', loading = 'lazy', decorative = false } = Astro.props;
+const text = decorative ? '' : (alt ?? item?.alt ?? '');
+---
+{item?.image ? (
+  <Image src={item.image} alt={text} aria-hidden={decorative ? 'true' : undefined} widths={widths} sizes={sizes} loading={loading} decoding="async" class={className} />
+) : item?.url ? (
+  <img src={item.url} alt={text} aria-hidden={decorative ? 'true' : undefined} width={item.width} height={item.height} loading={loading} decoding="async" class={className} />
+) : null}

@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Ornament from '../components/Ornament.astro';
-import { ornaments } from '../data/ornaments';
+import Picto from '../components/Picto.astro';
+import { getSite } from '../lib/site';
 import { supabaseServer } from '../lib/supabase';
-import { login as loginContent } from '../lib/content';
+const site = await getSite(Astro);
+const { login: loginContent } = site.content;
 let error = '';
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData(); const username = String(form.get('username') || ''); const password = String(form.get('password') || '');
@@ -15,7 +16,7 @@ if (Astro.request.method === 'POST') {
 ---
 <BaseLayout>
   <section class="page form-wrap login-page">
-    <Ornament src={ornaments.moonKey} class="login-ornament" size="large" loading="eager" />
+    <Picto item={site.first('systeme.login')} class="login-ornament" size="large" loading="eager" />
     <p class="eyebrow">{loginContent.eyebrow}</p>
     <h1>{loginContent.title}</h1>
     {error && <p class="notice" role="alert">{error}</p>}

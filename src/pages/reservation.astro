@@ -1,18 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArrowIcon from '../components/ArrowIcon.astro';
-import Ornament from '../components/Ornament.astro';
-import { bookingServices, isBookingService, parisDay, paymentOnSite } from '../data/booking';
-import { ornaments } from '../data/ornaments';
+import Picto from '../components/Picto.astro';
+import { isBookingService, parisDay } from '../data/booking';
+import { getSite } from '../lib/site';
 import '../styles/reservation.scss';
-import { reservation as reservationContent } from '../lib/content';
+const site = await getSite(Astro);
+const { reservation: reservationContent, tarot } = site.content;
+const bookingServices = { 'tarot-solo': tarot.bookingServices.solo, 'roue-astrologique': tarot.bookingServices.astrologicalWheel };
+const paymentOnSite = reservationContent.paymentOnSite;
 const requested = Astro.url.searchParams.get('offre');
 const selected = isBookingService(requested) ? requested : null;
 Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 <BaseLayout>
   <section class="reservation booking page" id="booking">
-    <div class="page-title-row"><div><p class="eyebrow">{reservationContent.intro.eyebrow}</p><h1>{reservationContent.intro.title}</h1></div><Ornament src={ornaments.celestialWatch} size="large" loading="eager" /></div>
+    <div class="page-title-row"><div><p class="eyebrow">{reservationContent.intro.eyebrow}</p><h1>{reservationContent.intro.title}</h1></div><Picto item={site.first('reservation.picto')} class="picto-flame" size="large" loading="eager" widths={[96, 144, 192, 288]} sizes="130px" /></div>
     <noscript><p class="notice">{reservationContent.noscript.beforeLink} <a href={reservationContent.noscript.contactHref}>{reservationContent.noscript.link}</a>{reservationContent.noscript.afterLink}</p></noscript>
     <nav aria-label={reservationContent.progress.ariaLabel} id="booking-progress">
       <ol class="booking-progress">

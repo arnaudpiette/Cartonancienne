@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Ornament from '../components/Ornament.astro';
+import Picto from '../components/Picto.astro';
 import ArrowIcon from '../components/ArrowIcon.astro';
-import { ornaments } from '../data/ornaments';
+import { getSite } from '../lib/site';
+const site = await getSite(Astro);
 Astro.response.status = 404;
 ---
 <BaseLayout title="Page introuvable">
@@ -14,7 +15,7 @@ Astro.response.status = 404;
         <p>La page que vous cherchez s’est égarée entre deux cartes.</p>
         <a class="text-link arrow-link" href="/">Retourner à l’atelier <ArrowIcon /></a>
       </div>
-      <Ornament src={ornaments.moonKey} size="large" loading="eager" />
+      <Picto item={site.first('systeme.404')} size="large" loading="eager" />
     </div>
   </section>
 </BaseLayout>
