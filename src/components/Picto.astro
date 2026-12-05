@@ -1,0 +1,16 @@
+---
+import MediaImage from './MediaImage.astro';
+import type { MediaItem } from '../lib/site-media';
+
+interface Props {
+  item: MediaItem | undefined;
+  class?: string;
+  size?: 'small' | 'medium' | 'large';
+  loading?: 'eager' | 'lazy';
+  widths?: number[];
+  sizes?: string;
+}
+
+const { item, class: className, size = 'medium', loading = 'lazy', widths = [144, 192, 288, 384, 576], sizes = '(max-width: 760px) 40vw, 260px' } = Astro.props;
+---
+<MediaImage item={item} decorative class:list={['ornament', 'picto', `ornament--${size}`, className]} widths={widths} sizes={sizes} loading={loading} />

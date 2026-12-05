@@ -6,18 +6,42 @@
     "homeLabel": "La Cartonancienne, accueil"
   },
   "links": [
-    { "href": "/bonjour", "label": "Bonjour" },
-    { "href": "/illustrations", "label": "Illustrations" },
-    { "href": "/ceramiques", "label": "Céramiques" },
-    { "href": "/tarot", "label": "Tarot" },
-    { "href": "/ateliers", "label": "Ateliers" },
-    { "href": "/presse", "label": "Presse" },
-    { "href": "/contact", "label": "Contact" }
+    {
+      "href": "/bonjour",
+      "label": "Bonjour"
+    },
+    {
+      "href": "/illustrations",
+      "label": "Illustration"
+    },
+    {
+      "href": "/ceramiques",
+      "label": "Céramique"
+    },
+    {
+      "href": "/tarot",
+      "label": "Tarot"
+    },
+    {
+      "href": "/ateliers",
+      "label": "Ateliers"
+    },
+    {
+      "href": "/presse",
+      "label": "Presse"
+    },
+    {
+      "href": "/contact",
+      "label": "Contact"
+    }
   ],
   "desktopAriaLabel": "Navigation principale",
   "mobileAriaLabel": "Navigation mobile",
   "login": {
-    "cta": { "href": "/reservation", "label": "Réserver un tirage" },
+    "cta": {
+      "href": "/reservation",
+      "label": "Réserver un tirage"
+    },
     "href": "/login",
     "label": "Login"
   },

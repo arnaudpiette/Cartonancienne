@@ -1,9 +1,12 @@
 ---
 import '../styles/global.scss';
-import { accueil, footer, navigation, seo } from '../lib/content';
+import { getSite } from '../lib/site';
 const { title, description, image, noindex } = Astro.props;
+const { accueil, footer, navigation: navigationContent, seo } = (await getSite(Astro)).content;
+const navigation = { ...navigationContent, cta: navigationContent.login.cta };
+const pageTitles: Record<string, string> = seo.pageTitles;
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const pageTitle = title ?? seo.pageTitles[currentPath] ?? seo.defaultTitle;
+const pageTitle = title ?? pageTitles[currentPath] ?? seo.defaultTitle;
 const fullTitle = pageTitle === seo.siteName ? seo.siteName : `${pageTitle} — ${seo.siteName}`;
 const pageDescription = description ?? seo.defaultDescription;
 const base = Astro.site ?? Astro.url;
@@ -60,7 +63,7 @@ const hideFromSearch = noindex ?? /^\/(admin|login)(\/|$)/.test(currentPath);
     <footer class="site-footer">
       <div class="footer-main">
         <div class="footer-brand">
-          <a class="logo" href={footer.homeHref}>{navigation.brand.leading}<span>{navigation.brand.emphasis}</span></a>
+          <div class="brand-lockup footer-lockup"><a class="logo" href={footer.homeHref} aria-label={footer.homeLabel}>{navigation.brand.leading}<span>{navigation.brand.emphasis}</span></a><span class="logo-signature">{accueil.brandSignature}</span></div>
           <p>{footer.tagline}</p>
         </div>
         <nav aria-label={footer.navLabel}>
@@ -89,7 +92,7 @@ const hideFromSearch = noindex ?? /^\/(admin|login)(\/|$)/.test(currentPath);
 
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
         const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-        document.querySelectorAll('.work-card, .offer-card, .workshop-grid article, .contact-list article, .about-copy figure, .press, .about-tease').forEach((el) => {
+        document.querySelectorAll('.work-card, .offer-card, .workshop-card, .contact-list article, .about-copy figure, .press, .about-tease').forEach((el) => {
           if (el.getBoundingClientRect().top < window.innerHeight) return;
           el.classList.add('reveal'); io.observe(el);
         });

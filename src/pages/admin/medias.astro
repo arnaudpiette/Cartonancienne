@@ -1,0 +1,151 @@
+---
+import AdminNavigation from '../../components/AdminNavigation.astro';
+import AdminThumb from '../../components/AdminThumb.astro';
+import ArrowIcon from '../../components/ArrowIcon.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { mediaSlotMap, mediaSlots } from '../../data/media-slots';
+import { fromRow, slotDefaults, type MediaRow } from '../../lib/site-media';
+import { contentPages } from '../../lib/site-content';
+import { isAdmin, supabaseServer } from '../../lib/supabase';
+
+if (!await isAdmin(Astro.cookies, Astro.request)) return Astro.redirect('/login');
+Astro.response.headers.set('Cache-Control', 'no-store');
+const client = supabaseServer(Astro.cookies, Astro.request);
+const { data, error } = client ? await client.from('site_media').select('id,slot,position,asset_key,storage_path,title,caption,alt,link_url,published,width,height').order('position') : { data: null, error: true };
+const rows = (data ?? []) as MediaRow[];
+const slotKey = Astro.url.searchParams.get('slot');
+const slot = slotKey ? mediaSlotMap.get(slotKey) : undefined;
+if (slotKey && !slot) return Astro.redirect('/admin/medias');
+const pages = [...new Set(mediaSlots.map((item) => item.page))];
+const kindLabel = { picto: 'Picto bleu', single: 'Image unique', gallery: 'Série' } as const;
+const pageHref = (page: string) => contentPages.find((item) => item.label === page)?.href ?? (page === 'Accueil' ? '/' : undefined);
+const saved = slot ? rows.filter((row) => row.slot === slot.key).sort((a, b) => a.position - b.position) : [];
+const customized = saved.length > 0;
+const messages: Record<string, string> = {
+  saved: 'Modifications enregistrées.', uploaded: 'Image(s) ajoutée(s).', deleted: 'Image retirée.', reset: 'Emplacement remis à l’état d’origine.',
+};
+const errors: Record<string, string> = {
+  load: 'Impossible de lire les images. La migration Supabase « site_media » est-elle appliquée ?', save: 'L’enregistrement a échoué.', delete: 'La suppression a échoué.',
+  reset: 'La remise à zéro a échoué.', nofile: 'Choisissez au moins une image.', toolarge: '20 images maximum, 15 Mo chacune.',
+  format: 'Format non pris en charge (JPEG, PNG, WebP, TIFF ou HEIC).', upload: 'L’envoi vers le stockage a échoué.',
+};
+const notice = Object.keys(messages).find((key) => Astro.url.searchParams.has(key));
+const problem = Astro.url.searchParams.get('error');
+const fields = slot?.fields ?? [];
+---
+<BaseLayout title="Images du site">
+  <section class="page admin-page admin-media">
+    <div class="admin-heading"><div><p class="eyebrow">Espace atelier · administration</p><h1>{slot ? slot.label : 'Images du site'}</h1></div></div>
+    <AdminNavigation active="media" />
+    {notice && <p class="notice" role="status">{messages[notice]}</p>}
+    {problem && <p class="notice notice--error" role="alert">{errors[problem] ?? 'Une erreur est survenue.'}</p>}
+    {error && !slot && <p class="notice notice--error" role="alert">{errors.load}</p>}
+
+    {!slot && <>
+      <p class="admin-intro">Chaque emplacement correspond à un endroit du site. Ouvrez-le pour changer les images, leur ordre d’affichage, leurs légendes ou leurs liens. Tant qu’un emplacement n’est pas modifié, le site affiche les images d’origine.</p>
+      {pages.map((page) => (
+        <section class="admin-slot-group">
+          <h2>{page}{pageHref(page) && <a class="text-link arrow-link" href={pageHref(page)} target="_blank">Voir la page <ArrowIcon /></a>}</h2>
+          <ul class="admin-slot-list">
+            {mediaSlots.filter((item) => item.page === page).map((item) => {
+              const own = rows.filter((row) => row.slot === item.key);
+              const visible = own.length ? own.filter((row) => row.published).sort((a, b) => a.position - b.position).map(fromRow) : slotDefaults(item);
+              return <li><a href={`/admin/medias?slot=${item.key}`}>
+                <AdminThumb item={visible[0] ?? undefined} size={120} />
+                <span><strong>{item.label}</strong><small>{kindLabel[item.kind]} · {visible.length} image{visible.length > 1 ? 's' : ''}{own.length ? ' · modifié' : ''}</small></span>
+              </a></li>;
+            })}
+          </ul>
+        </section>
+      ))}
+    </>}
+
+    {slot && <>
+      <a class="admin-back arrow-link" href="/admin/medias"><ArrowIcon /> Tous les emplacements</a>
+      <p class="admin-intro">{kindLabel[slot.kind]}{slot.kind !== 'gallery' && ' : seule la première image visible est affichée'}. {slot.help}
+        {pageHref(slot.page) && <a class="text-link arrow-link" href={pageHref(slot.page)} target="_blank">Voir la page <ArrowIcon /></a>}</p>
+
+      {!customized ? (
+        <section class="admin-panel">
+          <h2>Images actuelles (d’origine)</h2>
+          <ol class="admin-media-defaults">{slotDefaults(slot).map((item) => <li><AdminThumb item={item} />{(item.title || item.caption) && <span>{item.title} {item.caption}</span>}</li>)}</ol>
+          <form method="post" action="/api/admin/media"><input type="hidden" name="slot" value={slot.key} /><input type="hidden" name="intent" value="customize" /><button type="submit">Modifier l’ordre, les légendes ou masquer des images</button></form>
+        </section>
+      ) : (
+        <form class="admin-panel admin-media-form" method="post" action="/api/admin/media" data-sortable>
+          <input type="hidden" name="slot" value={slot.key} /><input type="hidden" name="intent" value="save" />
+          <input type="hidden" name="order" value={saved.map((row) => row.id).join(',')} data-order />
+          <h2>Images et ordre d’affichage</h2>
+          <p class="admin-hint">Glissez-déposez les images ou utilisez les flèches. Décochez « Visible » pour masquer une image sans la supprimer.</p>
+          <ol class="admin-media-list">
+            {saved.map((row) => {
+              const item = fromRow(row);
+              return <li class="admin-media-item" draggable="true" data-id={row.id}>
+                <span class="admin-drag" aria-hidden="true">⋮⋮</span>
+                <AdminThumb item={item ?? undefined} />
+                <div class="admin-media-fields">
+                  {fields.includes('title') && <label>Titre<input name={`title:${row.id}`} value={row.title} maxlength="300" /></label>}
+                  {fields.includes('caption') && <label>Légende{slot.key.startsWith('illustration') || slot.key === 'accueil.cabinet' ? ' (technique)' : ''}<input name={`caption:${row.id}`} value={row.caption} maxlength="600" /></label>}
+                  {fields.includes('link') && <label>Lien (facultatif)<input name={`link:${row.id}`} value={row.link_url ?? ''} placeholder="https://… ou /page" maxlength="800" /></label>}
+                  {!fields.includes('title') && <input type="hidden" name={`title:${row.id}`} value={row.title} />}
+                  {!fields.includes('caption') && <input type="hidden" name={`caption:${row.id}`} value={row.caption} />}
+                  {!fields.includes('link') && <input type="hidden" name={`link:${row.id}`} value={row.link_url ?? ''} />}
+                  {slot.kind !== 'picto' ? <label>Description de l’image (accessibilité)<input name={`alt:${row.id}`} value={row.alt} maxlength="600" /></label> : <input type="hidden" name={`alt:${row.id}`} value={row.alt} />}
+                  <label class="admin-check"><input type="checkbox" name={`published:${row.id}`} checked={row.published} /> Visible sur le site</label>
+                </div>
+                <div class="admin-media-actions">
+                  <button type="button" data-move="-1" aria-label="Monter">↑</button>
+                  <button type="button" data-move="1" aria-label="Descendre">↓</button>
+                  <button type="submit" class="danger" name="delete" value={row.id} data-confirm="Retirer cette image de l’emplacement ?">Retirer</button>
+                </div>
+              </li>;
+            })}
+          </ol>
+          <button type="submit">Enregistrer l’ordre et les textes</button>
+        </form>
+      )}
+
+      <form class="admin-panel" method="post" action="/api/admin/media" enctype="multipart/form-data">
+        <input type="hidden" name="slot" value={slot.key} /><input type="hidden" name="intent" value="upload" />
+        <h2>{slot.kind === 'gallery' ? 'Ajouter des images' : 'Remplacer l’image'}</h2>
+        <label>Fichiers (JPEG, PNG, WebP, TIFF ou HEIC — 15 Mo max)<input type="file" name="files" accept="image/jpeg,image/png,image/webp,image/tiff,image/heic,image/heif" multiple={slot.kind === 'gallery'} required /></label>
+        <label class="admin-check"><input type="checkbox" name="picto" checked={slot.kind === 'picto'} /> Détourer et bleuter (pour un dessin sur fond blanc)</label>
+        {slot.kind === 'gallery' && <label>Position<select name="placement"><option value="bottom">À la fin de la série</option><option value="top">Au début de la série</option></select></label>}
+        <button type="submit">Envoyer</button>
+      </form>
+
+      {customized && <form class="admin-panel" method="post" action="/api/admin/media" data-confirm-form="Revenir aux images d’origine ? Les images envoyées pour cet emplacement seront supprimées.">
+        <input type="hidden" name="slot" value={slot.key} /><input type="hidden" name="intent" value="reset" />
+        <button type="submit" class="danger">Revenir aux images d’origine</button>
+      </form>}
+    </>}
+  </section>
+</BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-sortable]');
+  const list = form?.querySelector<HTMLOListElement>('.admin-media-list');
+  const order = form?.querySelector<HTMLInputElement>('[data-order]');
+  const sync = () => { if (list && order) order.value = [...list.querySelectorAll<HTMLElement>('[data-id]')].map((item) => item.dataset.id).join(','); };
+  let dragged: HTMLElement | null = null;
+  list?.addEventListener('dragstart', (event) => { dragged = (event.target as HTMLElement).closest('[data-id]'); dragged?.classList.add('is-dragging'); });
+  list?.addEventListener('dragend', () => { dragged?.classList.remove('is-dragging'); dragged = null; sync(); });
+  list?.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    const over = (event.target as HTMLElement).closest<HTMLElement>('[data-id]');
+    if (!dragged || !over || over === dragged) return;
+    const box = over.getBoundingClientRect();
+    over.parentElement?.insertBefore(dragged, event.clientY > box.top + box.height / 2 ? over.nextSibling : over);
+  });
+  list?.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-move]');
+    if (!button) return;
+    const item = button.closest<HTMLElement>('[data-id]');
+    if (!item) return;
+    if (button.dataset.move === '-1' && item.previousElementSibling) item.parentElement?.insertBefore(item, item.previousElementSibling);
+    if (button.dataset.move === '1' && item.nextElementSibling) item.parentElement?.insertBefore(item.nextElementSibling, item);
+    button.focus();
+    sync();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-confirm]').forEach((button) => button.addEventListener('click', (event) => { if (!confirm(button.dataset.confirm ?? '')) event.preventDefault(); }));
+  document.querySelectorAll<HTMLFormElement>('[data-confirm-form]').forEach((element) => element.addEventListener('submit', (event) => { if (!confirm(element.dataset.confirmForm ?? '')) event.preventDefault(); }));
+</script>

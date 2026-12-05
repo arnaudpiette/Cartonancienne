@@ -2,8 +2,9 @@
 import ArtworkImage from './ArtworkImage.astro';
 import ArrowIcon from './ArrowIcon.astro';
 import type { Artwork } from '../data/artworks';
-import { galerie } from '../lib/content';
+import { getSite } from '../lib/site';
 const { artwork } = Astro.props as { artwork: Artwork };
+const { galerie } = (await getSite(Astro)).content;
 ---
 <a class="work-card" data-kind={artwork.category} href={`/oeuvres/${artwork.slug}`}>
   <ArtworkImage src={artwork.imageUrl ?? artwork.image} alt={artwork.alt} />

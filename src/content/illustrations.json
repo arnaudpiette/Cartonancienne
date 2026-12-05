@@ -1,17 +1,27 @@
 {
   "intro": {
     "eyebrow": "Portfolio",
-    "title": "Illustrations",
+    "title": "Illustration",
     "description": "Dessinatrice et illustratrice depuis plus de dix ans, je nourris un imaginaire entre deux mondes, poétique et symbolique. Je travaille le trait noir et blanc, la gravure et le collage, avec des touches de couleur."
   },
-  "galleryTitle": "Derniers projets",
   "portfolio": {
     "eyebrow": "Portfolio papier",
-    "title": "Les planches",
-    "galleryLabel": "Planche du portfolio d’illustration",
+    "title": "Le portfolio",
     "downloadHref": "/documents/portfolio-illustration.pdf",
     "downloadLink": "Télécharger le portfolio PDF",
     "projectHref": "/contact?motif=oeuvre",
     "projectLink": "Parler d’un projet d’illustration"
+  },
+  "latest": {
+    "eyebrow": "Derniers projets",
+    "title": "Panorama 20",
+    "description": "En 2025, j’ai illustré le recueil de chansons de Marie Warnant et la couverture de son album Panorama 20.",
+    "link": "Voir le projet sur Instagram",
+    "linkHref": "https://www.instagram.com/reel/DU0ol-GCJIL/"
+  },
+  "selection": {
+    "eyebrow": "Œuvres choisies",
+    "title": "Un mélange de dessins",
+    "description": "Gravures, crayon fusain, plume, expositions et commandes."
   }
 }

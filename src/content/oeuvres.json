@@ -11,12 +11,12 @@
     },
     {
       "slug": "oeuf-phenix",
-      "title": "Œuf Phénix",
+      "title": "Oeuf Phoenix",
       "category": "ceramique",
       "categoryLabel": "Céramique peinte",
-      "alt": "Œuf en céramique ivoire, décoré d’un phénix bleu.",
+      "alt": "Oeuf en céramique ivoire, décoré d’un phoenix bleu.",
       "credit": "Séverine Piette",
-      "description": "Œuf en céramique ivoire peint d’un phénix bleu."
+      "description": "Oeuf en céramique ivoire peint d’un phoenix bleu."
     },
     {
       "slug": "assiette-au-crabe",
@@ -38,12 +38,12 @@
     },
     {
       "slug": "assiette-au-poulpe",
-      "title": "Assiette au poulpe",
+      "title": "Plateau poulpe",
       "category": "ceramique",
       "categoryLabel": "Céramique sgraffite",
-      "alt": "Assiette en céramique sombre décorée d’un poulpe blanc en sgraffite.",
+      "alt": "Plateau en céramique sombre décoré d’un poulpe blanc en sgraffite.",
       "credit": "Séverine Piette",
-      "description": "Assiette en céramique sombre décorée d’un poulpe en sgraffite."
+      "description": "Plateau en céramique sombre décoré d’un poulpe en sgraffite."
     },
     {
       "slug": "cristaux",

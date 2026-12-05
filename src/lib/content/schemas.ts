@@ -6,24 +6,22 @@ export interface LinkContent {
 export interface HomeContent {
   brandSignature: string;
   hero: { titleLines: string[]; eggAlt: string; scrollLabel: string };
-  atelier: { imageAlt: string; caption: string };
+  atelier: { caption: string };
   gallery: { title: string; linksLabel: string; illustrationsHref: string; illustrationsLink: string; ceramicsHref: string; ceramicsLink: string };
   splitLinks: {
     illustrations: { href: string; eyebrow: string; title: string; link: string };
     tarot: { href: string; eyebrow: string; title: string; link: string };
     workshops: { href: string; eyebrow: string; title: string; link: string };
   };
-  about: { href: string; eyebrow: string; title: string; link: string; portraitAlt: string };
+  about: { href: string; eyebrow: string; title: string; link: string };
   press: { href: string; eyebrow: string; title: string; description: string; link: string };
   contact: { href: string; description: string; link: string };
 }
 
 export interface BonjourContent {
   intro: { eyebrow: string; title: string; lead: string; practices: string };
-  portrait: { alt: string; caption: string };
   sections: { title: string; paragraphs: string[] }[];
   closing: string;
-  atelier: { alt: string; caption: string };
   links: { ariaLabel: string; eyebrow: string; items: LinkContent[] };
 }
 
@@ -41,12 +39,13 @@ export interface TarotContent {
     event: { number: string; title: string; description: string; link: string; contactMotif: string };
     gift: { number: string; title: string; description: string; link: string; contactMotif: string };
   };
-  editorial: { eyebrow: string; title: string; paragraphs: string[]; galleryLabel: string };
+  editorial: { eyebrow: string; title: string; paragraphs: string[] };
 }
 
 export interface AteliersContent {
   intro: { eyebrow: string; title: string; description: string };
-  cards: { eyebrow: string; title: string; description: string; imageAlt?: string }[];
+  cards: { slug: string; eyebrow: string; title: string; description: string; imageAlt: string }[];
+  detail: { open: string; close: string; practical: string; link: string; contactMotif: string };
   workshopActions: {
     ariaLabel: string;
     dates: { eyebrow: string; title: string; description: string; link: string; contactMotif: string };
@@ -56,7 +55,6 @@ export interface AteliersContent {
     eyebrow: string;
     title: string;
     paragraphs: string[];
-    galleryGroups: { slug: string; title: string }[];
     finalLink: string;
     finalContactMotif: string;
   };
@@ -137,8 +135,9 @@ export interface ArtworksContent {
 
 export interface IllustrationsContent {
   intro: { eyebrow: string; title: string; description: string };
-  galleryTitle: string;
-  portfolio: { eyebrow: string; title: string; galleryLabel: string; downloadHref: string; downloadLink: string; projectHref: string; projectLink: string };
+  latest: { eyebrow: string; title: string; description: string; link: string; linkHref: string };
+  selection: { eyebrow: string; title: string; description: string };
+  portfolio: { eyebrow: string; title: string; downloadHref: string; downloadLink: string; projectHref: string; projectLink: string };
 }
 
 export interface CeramiquesContent {
@@ -152,7 +151,7 @@ export interface CeramiquesContent {
     commissionHref: string;
     commissionLink: string;
     collectionsTitle: string;
-    collections: { slug: string; title: string; description?: string }[];
+    collections: { slug: string; title: string; description: string; link: string; linkHref: string }[];
   };
 }
 

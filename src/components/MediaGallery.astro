@@ -1,0 +1,39 @@
+---
+import ArtworkCard from './ArtworkCard.astro';
+import MediaImage from './MediaImage.astro';
+import ArrowIcon from './ArrowIcon.astro';
+import type { Artwork } from '../data/artworks';
+import type { MediaItem } from '../lib/site-media';
+
+interface Props {
+  items: MediaItem[];
+  /** Fiches œuvres publiées depuis « Mes œuvres », ajoutées après les images. */
+  artworks?: Artwork[];
+  title?: string;
+  eyebrow?: string;
+  intro?: string;
+  id?: string;
+  linkLabel?: string;
+}
+
+const { items, artworks = [], title, eyebrow, intro, id = 'cabinet-title', linkLabel } = Astro.props;
+const isExternal = (href?: string) => !!href && /^https?:\/\//.test(href);
+---
+<section class="cabinet section" aria-labelledby={title ? id : undefined}>
+  {eyebrow && <div class="cabinet-heading"><span aria-hidden="true"></span><p class="eyebrow">{eyebrow}</p><span aria-hidden="true"></span></div>}
+  {title && <div class="section-title"><div><h2 id={id}>{title}</h2>{intro && <p class="gallery-intro">{intro}</p>}</div></div>}
+  <div class="work-grid">
+    {items.map((item) => {
+      const body = <>
+        <MediaImage item={item} sizes="(max-width: 760px) 100vw, 33vw" />
+        {item.caption && <span>{item.caption}</span>}
+        {item.title && <h3>{item.title}</h3>}
+        {item.link && linkLabel && <span class="work-link arrow-link">{linkLabel} <ArrowIcon /></span>}
+      </>;
+      return item.link
+        ? <a class="work-card" href={item.link} target={isExternal(item.link) ? '_blank' : undefined} rel={isExternal(item.link) ? 'noreferrer' : undefined}>{body}</a>
+        : <figure class="work-card work-card--static">{body}</figure>;
+    })}
+    {artworks.map((artwork) => <ArtworkCard artwork={artwork} />)}
+  </div>
+</section>

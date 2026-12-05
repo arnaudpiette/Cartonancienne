@@ -1,0 +1,6 @@
+---
+import { Image } from 'astro:assets';
+import type { MediaItem } from '../lib/site-media';
+const { item, size = 160 } = Astro.props as { item: MediaItem | undefined; size?: number };
+---
+{item?.image ? <Image src={item.image} alt="" width={size} loading="lazy" class="admin-thumb" /> : item?.url ? <img src={item.url} alt="" width={size} loading="lazy" class="admin-thumb" /> : <span class="admin-thumb admin-thumb--empty">—</span>}

@@ -9,25 +9,29 @@
       "eyebrow": "Illustration",
       "title": "Personnalise ta frise",
       "description": "Initiation à l’illustration décorative au trait : créer une frise au trait pour encadrer une recette, une page de journal ou une journée de voyage.",
-      "imageAlt": "Atelier d’illustration autour d’une frise décorative"
+      "imageAlt": "Atelier d’illustration autour d’une frise décorative",
+      "slug": "frise"
     },
     {
       "eyebrow": "Céramique",
       "title": "Décor sur céramique",
-      "description": "Un format documenté dans les sources de l’atelier, autour de la décoration sur céramique.",
-      "imageAlt": "Atelier de décoration sur céramique"
+      "description": "Initiation à différentes techniques de décoration sur céramique.",
+      "imageAlt": "Atelier de décoration sur céramique",
+      "slug": "ceramique"
     },
     {
       "eyebrow": "Tarot & visionboard",
       "title": "Tarot & Visionboard",
       "description": "Un moment ludique et inspirant pour explorer la créativité : le tarot de Marseille rencontre le collage intuitif.",
-      "imageAlt": "Création de tarot et visionboard pendant un atelier"
+      "imageAlt": "Création de tarot et visionboard pendant un atelier",
+      "slug": "tarot-visionboard"
     },
     {
       "eyebrow": "Illustration",
       "title": "Collages surréalistes",
       "description": "Une initiation au collage et au dessin au trait bicolore, pour créer une composition poétique et originale.",
-      "imageAlt": "Collage surréaliste créé pendant un atelier"
+      "imageAlt": "Collage surréaliste créé pendant un atelier",
+      "slug": "collage"
     }
   ],
   "workshopActions": {
@@ -51,17 +55,17 @@
     "eyebrow": "À l’atelier",
     "title": "Créer ensemble",
     "paragraphs": [
-      "Le tarot de Marseille et le vision board ouvrent un espace à l’intuition et à la visualisation créatrice. Le dessin, le collage et la céramique invitent à explorer la composition et les images.",
-      "Les ateliers de décoration sur céramique durent de 2 à 3 heures, à Forest ou chez vous avec frais de déplacement. Un devis est établi à la demande.",
-      "Privatisations pour particuliers et entreprises : team building, anniversaires, enterrements de vie de jeune fille, groupes d’amis ou de collègues."
-    ],
-    "galleryGroups": [
-      { "slug": "tarot-visionboard", "title": "Tarot & Visionboard" },
-      { "slug": "frise", "title": "Personnalise ta frise" },
-      { "slug": "collage", "title": "Collages surréalistes" },
-      { "slug": "ceramique", "title": "Décor & céramique" }
+      "Le tarot de Marseille et le vision board ouvrent un espace à l’intuition et à la visualisation créatrice. Le dessin, le collage et la céramique invitent à explorer la matière, la composition et les images.",
+      "Chaque atelier dure entre 2h30 et 3 heures. Je vous reçois à Forest, chez papier ou ailleurs. Privatisation (particulier ou entreprise) à la demande et devis sur mesure : team building, anniversaires, enterrements de vie de jeune fille, groupes d’amis ou de collègues."
     ],
     "finalLink": "Demander les prochaines dates",
     "finalContactMotif": "ateliers"
+  },
+  "detail": {
+    "open": "Voir le détail",
+    "close": "Fermer",
+    "practical": "Chaque atelier dure entre 2h30 et 3 heures. Je vous reçois à Forest, chez papier ou ailleurs.",
+    "link": "Demander les prochaines dates",
+    "contactMotif": "ateliers"
   }
 }
