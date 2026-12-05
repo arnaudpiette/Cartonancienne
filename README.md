@@ -43,6 +43,7 @@ Le dépôt contient, dans `supabase/migrations/` :
 11. `20261112000222_notification_email_event_timestamp.sql`
 12. `20261116215223_harden_booking_rpc_and_delivery.sql`
 13. `20261205231551_site_content_and_media.sql` — tables `site_content` et `site_media`, bucket public `site-media` (textes et images modifiables depuis l’administration). Appliquée sur Supabase Production le 6 décembre 2026 (version distante `20261205231551`).
+14. `20261206090000_restrict_rpc_execute.sql` — retire l’accès anonyme aux fonctions d’administration de l’agenda et le droit implicite `PUBLIC` sur les fonctions du tunnel de réservation (les fonctions publiques restent appelables par `anon`, par conception). **Non appliquée** : en attente d’autorisation explicite.
 
 La présence de ces fichiers ne prouve pas que l’historique distant est aligné. Vérifier en lecture seule les objets et versions réellement présents sur Supabase Production avant toute proposition de migration. Ne pas rejouer les anciennes migrations sur des objets existants ; aucune migration ou écriture de test ne doit être appliquée en Production sans autorisation explicite.
 
