@@ -1,6 +1,7 @@
 ---
 import '../styles/global.scss';
 import Analytics from '@vercel/analytics/astro';
+import InstagramIcon from '../components/InstagramIcon.astro';
 import { getSite } from '../lib/site';
 const { title, description, image, noindex } = Astro.props;
 const { accueil, contact, footer, navigation: navigationContent, seo, tarot } = (await getSite(Astro)).content;
@@ -92,8 +93,8 @@ const structuredData = {
         <nav aria-label={footer.navLabel}>
           <a href={footer.press.href}>{footer.press.label}</a>
           <a href={footer.contact.href}>{footer.contact.label}</a>
-          <a href={footer.instagram.href} target="_blank" rel="noreferrer">{footer.instagram.label}</a>
         </nav>
+        <a class="footer-instagram" href={footer.instagram.href} target="_blank" rel="noreferrer"><InstagramIcon size={26} /><span><small>{footer.instagram.label}</small>{footer.instagram.handle.trim() && <strong>{footer.instagram.handle}</strong>}</span></a>
       </div>
       <div class="footer-legal">
         <span>{footer.copyright}</span>

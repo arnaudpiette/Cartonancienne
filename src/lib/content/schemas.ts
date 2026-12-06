@@ -101,7 +101,7 @@ export interface NavigationContent {
 
 export interface FooterContent {
   homeHref: string; homeLabel: string; tagline: string; navLabel: string; copyright: string;
-  press: LinkContent; contact: LinkContent; instagram: LinkContent; legal: LinkContent; privacy: LinkContent; terms: LinkContent; login: LinkContent; credit: LinkContent;
+  press: LinkContent; contact: LinkContent; instagram: LinkContent & { handle: string }; legal: LinkContent; privacy: LinkContent; terms: LinkContent; login: LinkContent; credit: LinkContent;
 }
 
 export interface SeoContent {
