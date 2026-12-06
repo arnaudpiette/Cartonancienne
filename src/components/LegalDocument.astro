@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LegalText from './LegalText.astro';
+import { getSite } from '../lib/site';
+
+interface Props { document: 'mentions' | 'privacy' | 'terms' }
+const { legal } = (await getSite(Astro)).content;
+const doc = legal[Astro.props.document];
+const links = [
+  { href: '/mentions-legales', label: legal.mentions.title },
+  { href: '/confidentialite', label: legal.privacy.title },
+  { href: '/conditions-generales', label: legal.terms.title },
+];
+const sections = doc.sections.filter((section) => section.title.trim() || section.paragraphs.some((paragraph) => paragraph.trim()));
+---
+<BaseLayout title={doc.title}>
+  <article class="page legal-page">
+    <p class="eyebrow">{doc.eyebrow}</p>
+    <h1>{doc.title}</h1>
+    {doc.updated.trim() && <p class="legal-updated">{doc.updated}</p>}
+    {doc.intro.trim() && <LegalText text={doc.intro} />}
+    {sections.map((section) => <section>
+      {section.title.trim() && <h2>{section.title}</h2>}
+      {section.paragraphs.filter((paragraph) => paragraph.trim()).map((paragraph) => <LegalText text={paragraph} />)}
+    </section>)}
+    <nav aria-label={legal.linksLabel}>
+      <ul class="legal-toc">{links.filter((link) => link.href !== Astro.url.pathname).map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+    </nav>
+  </article>
+</BaseLayout>

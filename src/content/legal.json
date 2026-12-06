@@ -1,0 +1,168 @@
+{
+  "linksLabel": "Pages légales",
+  "mentions": {
+    "eyebrow": "Informations",
+    "title": "Mentions légales",
+    "updated": "Dernière mise à jour : 6 décembre 2026",
+    "intro": "",
+    "sections": [
+      {
+        "title": "Éditrice du site",
+        "paragraphs": [
+          "Séverine Piette — La Cartonancienne",
+          "Forest, Bruxelles (Belgique)",
+          "E-mail : [severinepiettepr@gmail.com](mailto:severinepiettepr@gmail.com) — Téléphone : +32 475 67 21 58"
+        ]
+      },
+      {
+        "title": "Hébergement",
+        "paragraphs": [
+          "Le site est hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis ([vercel.com](https://vercel.com)).",
+          "Les réservations et les contenus modifiables sont enregistrés chez Supabase Inc. ([supabase.com](https://supabase.com))."
+        ]
+      },
+      {
+        "title": "Conception et réalisation",
+        "paragraphs": [
+          "Site conçu et développé par [arnaudpiette.com](https://arnaudpiette.com)."
+        ]
+      },
+      {
+        "title": "Propriété intellectuelle",
+        "paragraphs": [
+          "Les dessins, gravures, céramiques, photographies et textes publiés sur ce site sont la propriété de Séverine Piette, sauf mention contraire. Ils sont protégés par le droit d’auteur.",
+          "Toute reproduction, même partielle, est interdite sans autorisation écrite préalable. Pour une demande d’utilisation, [écrivez à l’atelier](/contact)."
+        ]
+      },
+      {
+        "title": "Données personnelles",
+        "paragraphs": [
+          "La façon dont vos informations sont utilisées est décrite dans la [politique de confidentialité](/confidentialite). Les conditions des consultations, ateliers, commandes et ventes figurent dans les [conditions générales de vente](/conditions-generales)."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "eyebrow": "Vos données",
+    "title": "Politique de confidentialité",
+    "updated": "Dernière mise à jour : 6 décembre 2026",
+    "intro": "Ce site collecte le moins d’informations possible, et uniquement pour répondre à vos demandes et gérer vos rendez-vous. Aucune donnée n’est vendue ni utilisée à des fins publicitaires.",
+    "sections": [
+      {
+        "title": "Responsable du traitement",
+        "paragraphs": [
+          "Séverine Piette — La Cartonancienne, Forest, Bruxelles (Belgique). Contact : [severinepiettepr@gmail.com](mailto:severinepiettepr@gmail.com)."
+        ]
+      },
+      {
+        "title": "Réservation d’une consultation",
+        "paragraphs": [
+          "Informations collectées : prénom, nom, adresse e-mail, consultation choisie, date et heure du rendez-vous.",
+          "Finalité : enregistrer le rendez-vous, vous envoyer la confirmation et pouvoir vous prévenir en cas de changement. Base légale : l’exécution du service que vous réservez.",
+          "Durée de conservation : jusqu’à trois ans après le rendez-vous, puis suppression."
+        ]
+      },
+      {
+        "title": "Formulaire de contact et liste « prochaines dates »",
+        "paragraphs": [
+          "Informations collectées : nom, adresse e-mail, objet de la demande et message.",
+          "Ces informations sont transmises par e-mail à l’atelier et ne sont pas enregistrées dans la base de données du site. Elles servent uniquement à vous répondre ou, si vous vous inscrivez à la liste des ateliers, à vous prévenir des prochaines dates. Base légale : votre demande et, pour la liste des ateliers, votre consentement, que vous pouvez retirer à tout moment par simple e-mail.",
+          "Durée de conservation : le temps de l’échange, et au plus trois ans après le dernier contact."
+        ]
+      },
+      {
+        "title": "Mesure d’audience et cookies",
+        "paragraphs": [
+          "Le site utilise Vercel Web Analytics pour compter les visites de façon agrégée (pages vues, pays, type d’appareil). Cet outil ne dépose aucun cookie et ne permet pas de vous identifier.",
+          "Seul l’espace d’administration réservé à l’atelier utilise des cookies techniques, indispensables à la connexion. Aucun cookie publicitaire ou de suivi n’est utilisé, c’est pourquoi aucun bandeau de consentement ne vous est présenté."
+        ]
+      },
+      {
+        "title": "Prestataires",
+        "paragraphs": [
+          "Vos informations sont traitées par les prestataires techniques suivants, uniquement pour faire fonctionner le site : Vercel (hébergement et mesure d’audience), Supabase (base de données des rendez-vous), Resend (envoi des e-mails de confirmation et des messages) et Google (messagerie de l’atelier).",
+          "Certains de ces prestataires sont établis hors de l’Union européenne. Les transferts sont encadrés par les garanties prévues par le RGPD (clauses contractuelles types de la Commission européenne ou cadre de protection des données UE–États-Unis)."
+        ]
+      },
+      {
+        "title": "Vos droits",
+        "paragraphs": [
+          "Vous pouvez à tout moment demander l’accès à vos données, leur rectification, leur effacement, la limitation de leur traitement ou leur portabilité, vous opposer à leur traitement et retirer votre consentement. Il suffit d’écrire à [severinepiettepr@gmail.com](mailto:severinepiettepr@gmail.com) ; une réponse vous sera apportée dans un délai d’un mois.",
+          "Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une plainte auprès de l’Autorité de protection des données, rue de la Presse 35, 1000 Bruxelles ([autoriteprotectiondonnees.be](https://www.autoriteprotectiondonnees.be))."
+        ]
+      },
+      {
+        "title": "Liens externes",
+        "paragraphs": [
+          "Le site renvoie vers Instagram et WhatsApp. Lorsque vous suivez ces liens, ce sont les règles de confidentialité de ces services qui s’appliquent."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "eyebrow": "Conditions",
+    "title": "Conditions générales de vente",
+    "updated": "Dernière mise à jour : 6 décembre 2026",
+    "intro": "Les présentes conditions s’appliquent aux consultations, ateliers, bons cadeaux, commandes d’illustration et ventes de céramiques proposés par Séverine Piette — La Cartonancienne. Réserver ou commander implique leur acceptation.",
+    "sections": [
+      {
+        "title": "Prix",
+        "paragraphs": [
+          "Les prix sont indiqués en euros, toutes taxes éventuelles comprises. Le prix applicable est celui affiché sur le site ou indiqué dans le devis au moment de la réservation ou de la commande."
+        ]
+      },
+      {
+        "title": "Consultations de tarot et roue astrologique",
+        "paragraphs": [
+          "Les consultations se réservent en ligne, sous réserve des créneaux disponibles. La réservation est confirmée par e-mail.",
+          "Aucun paiement n’est demandé en ligne : la consultation se règle sur place, le jour du rendez-vous.",
+          "Annulation ou report : merci de prévenir au moins 48 heures à l’avance par e-mail ou par téléphone. L’annulation est alors gratuite et un autre créneau peut vous être proposé. Si l’atelier doit annuler un rendez-vous, vous en êtes informé au plus vite et une nouvelle date vous est proposée.",
+          "Le tarot est un outil de réflexion et de dialogue. Une consultation ne remplace en aucun cas un avis médical, psychologique, juridique ou financier."
+        ]
+      },
+      {
+        "title": "Ateliers et tarot événementiel",
+        "paragraphs": [
+          "L’inscription à un atelier se fait par e-mail ou via le formulaire du site. Le prix, le lieu, les modalités de paiement et d’annulation sont communiqués à l’inscription.",
+          "Les ateliers étant des activités de loisirs prévues à une date déterminée, ils ne donnent pas lieu au droit de rétractation (article VI.53, 12° du Code de droit économique).",
+          "Les privatisations et les interventions en événement font l’objet d’un devis préalable."
+        ]
+      },
+      {
+        "title": "Bons cadeaux",
+        "paragraphs": [
+          "Un bon cadeau est valable douze mois à compter de son achat, sauf durée plus longue indiquée sur le bon. Il est utilisable pour la prestation qu’il mentionne et ne peut être échangé contre de l’argent."
+        ]
+      },
+      {
+        "title": "Illustrations sur commande",
+        "paragraphs": [
+          "Chaque commande fait l’objet d’un devis écrit précisant le prix, les délais, le nombre d’allers-retours prévus et l’usage qui sera fait de l’illustration. Un acompte peut être demandé ; il est alors indiqué dans le devis.",
+          "Séverine Piette reste titulaire des droits d’auteur sur ses illustrations. Seuls les droits d’utilisation décrits dans le devis sont cédés, une fois la commande payée."
+        ]
+      },
+      {
+        "title": "Céramiques",
+        "paragraphs": [
+          "Les céramiques sont façonnées et décorées à la main : chaque pièce est unique et peut présenter de légères variations de forme ou de couleur, qui ne constituent pas un défaut.",
+          "Les commandes se font par e-mail ou via le formulaire du site. La disponibilité, le prix et les modalités de retrait ou d’envoi sont confirmés par e-mail avant tout paiement.",
+          "Pour une pièce achetée à distance, vous disposez d’un délai de quatorze jours à compter de sa réception pour vous rétracter, sans avoir à vous justifier. Il suffit de le signaler par e-mail puis de renvoyer la pièce, à vos frais, dans son état d’origine. Le remboursement intervient dans les quatorze jours suivant la réception du retour. Ce droit ne s’applique pas aux pièces réalisées sur mesure, selon vos demandes.",
+          "Toutes les pièces bénéficient de la garantie légale de conformité de deux ans."
+        ]
+      },
+      {
+        "title": "Données personnelles",
+        "paragraphs": [
+          "Les informations nécessaires à votre réservation ou à votre commande sont traitées conformément à la [politique de confidentialité](/confidentialite)."
+        ]
+      },
+      {
+        "title": "Réclamations et litiges",
+        "paragraphs": [
+          "Pour toute réclamation, écrivez d’abord à [severinepiettepr@gmail.com](mailto:severinepiettepr@gmail.com) : une solution amiable sera recherchée. Vous pouvez aussi vous adresser au Service de médiation pour le consommateur ([mediationconsommateur.be](https://mediationconsommateur.be)).",
+          "Les présentes conditions sont soumises au droit belge. À défaut d’accord amiable, les tribunaux de Bruxelles sont compétents, sans préjudice des règles protectrices dont vous bénéficiez en tant que consommateur."
+        ]
+      }
+    ]
+  }
+}

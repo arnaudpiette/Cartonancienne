@@ -21,7 +21,10 @@
         "title": "Une œuvre ou une commande",
         "description": "Une idée, un objet, une histoire à faire naître ?",
         "links": [
-          { "motif": "oeuvre", "label": "Parler d’une œuvre ou d’une commande" }
+          {
+            "motif": "oeuvre",
+            "label": "Parler d’une œuvre ou d’une commande"
+          }
         ]
       },
       {
@@ -29,10 +32,22 @@
         "title": "Un tirage de tarot",
         "description": "Une question à poser, un domaine à explorer avec le tarot de Marseille.",
         "links": [
-          { "motif": "tarot-solo", "label": "Parler d’un tirage solo" },
-          { "motif": "roue-astrologique", "label": "Parler de la roue astrologique" },
-          { "motif": "tarot-evenementiel", "label": "Parler d’un événement" },
-          { "motif": "bon-tarot", "label": "En savoir plus sur Le Bon Tarot" }
+          {
+            "motif": "tarot-solo",
+            "label": "Parler d’un tirage solo"
+          },
+          {
+            "motif": "roue-astrologique",
+            "label": "Parler de la roue astrologique"
+          },
+          {
+            "motif": "tarot-evenementiel",
+            "label": "Parler d’un événement"
+          },
+          {
+            "motif": "bon-tarot",
+            "label": "En savoir plus sur Le Bon Tarot"
+          }
         ]
       },
       {
@@ -40,8 +55,14 @@
         "title": "Un atelier ou une privatisation",
         "description": "Pour un groupe, une équipe ou une occasion particulière, parlons du format adapté.",
         "links": [
-          { "motif": "ateliers", "label": "Demander les prochaines dates" },
-          { "motif": "privatisation", "label": "Demander une privatisation" }
+          {
+            "motif": "ateliers",
+            "label": "Demander les prochaines dates"
+          },
+          {
+            "motif": "privatisation",
+            "label": "Demander une privatisation"
+          }
         ]
       }
     ]
@@ -54,7 +75,9 @@
     "instagramHref": "https://www.instagram.com/severinepiette/",
     "reservationHref": "/reservation",
     "reservationLink": "Réserver un tirage",
-    "photoAlt": "Illustration d’une sucette rose et violette"
+    "photoAlt": "Illustration d’une sucette rose et violette",
+    "whatsappHref": "https://wa.me/32475672158",
+    "whatsappLabel": "WhatsApp"
   },
   "motives": {
     "oeuvre": {
@@ -91,6 +114,33 @@
       "label": "Privatisation d’atelier",
       "subject": "Demande — privatisation d’atelier",
       "body": "Bonjour Séverine,\n\nJe souhaite vous parler d’une privatisation d’atelier.\n\nMerci,"
+    },
+    "illustration": {
+      "label": "Une illustration sur mesure",
+      "subject": "Demande — illustration sur mesure",
+      "body": "Bonjour Séverine,\n\nJe souhaite vous parler d’un projet d’illustration.\n\nMerci,"
+    },
+    "ceramique": {
+      "label": "Une pièce en céramique",
+      "subject": "Demande — céramique",
+      "body": "Bonjour Séverine,\n\nJe suis intéressé·e par une pièce en céramique.\n\nMerci,"
     }
+  },
+  "form": {
+    "eyebrow": "Écrire à l’atelier",
+    "title": "Envoyer un message",
+    "motifLabel": "Votre demande",
+    "nameLabel": "Nom",
+    "emailLabel": "Adresse e-mail",
+    "messageLabel": "Message",
+    "submit": "Envoyer le message",
+    "privacy": "Votre adresse sert uniquement à vous répondre.",
+    "mailtoLink": "Ou écrire depuis votre messagerie",
+    "success": "Merci, votre message est bien parti. Séverine vous répond rapidement.",
+    "error": "L’envoi n’a pas abouti. Écrivez directement à l’adresse ci-dessous ou sur WhatsApp.",
+    "invalid": "Vérifiez votre nom, votre adresse e-mail et votre message.",
+    "subjectPrefill": "Bonjour Séverine,\n\nJe suis intéressé·e par une pièce de la collection « {sujet} ».\n\n",
+    "privacyHref": "/confidentialite",
+    "privacyLink": "Politique de confidentialité"
   }
 }

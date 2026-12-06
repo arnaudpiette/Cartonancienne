@@ -67,5 +67,28 @@
     "practical": "Chaque atelier dure entre 2h30 et 3 heures. Je vous reçois à Forest, chez papier ou ailleurs.",
     "link": "Demander les prochaines dates",
     "contactMotif": "ateliers"
+  },
+  "testimonials": {
+    "eyebrow": "Témoignages",
+    "title": "Après l’atelier",
+    "items": [
+      {
+        "quote": "",
+        "author": ""
+      }
+    ]
+  },
+  "notify": {
+    "title": "Être prévenu·e des prochaines dates",
+    "description": "Laissez votre adresse : Séverine vous écrit dès qu’un atelier est programmé.",
+    "nameLabel": "Prénom",
+    "emailLabel": "Adresse e-mail",
+    "submit": "Me prévenir",
+    "success": "C’est noté : vous serez prévenu·e des prochaines dates.",
+    "error": "L’inscription n’a pas abouti. Vous pouvez écrire directement à l’atelier.",
+    "message": "Merci de me prévenir des prochaines dates d’atelier.",
+    "privacy": "Votre adresse sert uniquement à vous prévenir des prochaines dates. Vous pouvez vous désinscrire par simple e-mail.",
+    "privacyHref": "/confidentialite",
+    "privacyLink": "Politique de confidentialité"
   }
 }

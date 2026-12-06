@@ -1,0 +1,17 @@
+---
+/** Paragraphe avec liens simples « [texte](adresse) » (adresses internes, https ou mailto uniquement). */
+interface Props { text: string }
+const { text } = Astro.props;
+const pattern = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+const parts: { text: string; href?: string }[] = [];
+let last = 0;
+for (const match of text.matchAll(pattern)) {
+  const index = match.index ?? 0;
+  if (index > last) parts.push({ text: text.slice(last, index) });
+  const href = match[2];
+  parts.push(/^(\/(?!\/)|https:\/\/|mailto:)/.test(href) ? { text: match[1], href } : { text: match[0] });
+  last = index + match[0].length;
+}
+if (last < text.length) parts.push({ text: text.slice(last) });
+---
+<p>{parts.map((part) => part.href ? <a href={part.href} {...(part.href.startsWith('https://') ? { target: '_blank', rel: 'noreferrer' } : {})}>{part.text}</a> : part.text)}</p>

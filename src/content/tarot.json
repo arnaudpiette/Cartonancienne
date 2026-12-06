@@ -65,5 +65,15 @@
       "Longtemps connu pour son usage divinatoire, il est aussi un outil de connaissance de soi. Ses symboles et archétypes résonnent avec l’imagination et le vécu, développent l’intuition et ouvrent de nouvelles pistes d’action.",
       "Le tarot que je pratique questionne les croyances et les pensées limitantes. Il fait appel à notre créativité au quotidien, à notre capacité à imaginer et à inventer des solutions."
     ]
+  },
+  "testimonials": {
+    "eyebrow": "Témoignages",
+    "title": "Ils et elles en parlent",
+    "items": [
+      {
+        "quote": "",
+        "author": ""
+      }
+    ]
   }
 }

@@ -11,7 +11,12 @@
   },
   "progress": {
     "ariaLabel": "Étapes de réservation",
-    "labels": ["Votre tirage", "Date et horaire", "Vos coordonnées", "Vérification"]
+    "labels": [
+      "Votre tirage",
+      "Date et horaire",
+      "Vos coordonnées",
+      "Vérification"
+    ]
   },
   "steps": {
     "service": {
@@ -33,9 +38,9 @@
       "firstNameLabel": "Prénom",
       "lastNameLabel": "Nom",
       "emailLabel": "Adresse e-mail",
-      "privacyBeforeLink": "Votre prénom, votre nom et votre adresse e-mail servent à gérer votre rendez-vous et ses notifications. Pour toute question sur vos informations,",
-      "privacyContactHref": "/mentions-legales#donnees",
-      "privacyLink": "contactez l’atelier"
+      "privacyBeforeLink": "Votre prénom, votre nom et votre adresse e-mail servent à gérer votre rendez-vous et ses notifications. Pour en savoir plus, consultez la",
+      "privacyContactHref": "/confidentialite",
+      "privacyLink": "politique de confidentialité"
     },
     "confirmation": {
       "eyebrow": "Étape 4 sur 4",
@@ -61,7 +66,7 @@
     "availabilityUnavailable": "Les disponibilités sont momentanément indisponibles.",
     "availableSlot": "horaire disponible.",
     "availableSlots": "horaires disponibles.",
-    "noAvailability": "Aucun créneau disponible pour cette date et ce tirage. Vous pouvez choisir une autre date.",
+    "noAvailability": "Aucun créneau disponible pour cette date et ce tirage. Essayez une autre date, ou écrivez à l’atelier pour convenir d’un rendez-vous.",
     "availabilityLoadFailed": "Impossible de charger les disponibilités.",
     "fieldErrors": {
       "firstName": "Renseignez votre prénom.",

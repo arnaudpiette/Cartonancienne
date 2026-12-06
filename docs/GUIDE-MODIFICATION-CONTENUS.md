@@ -7,6 +7,8 @@ Une fois connectée (`/login`), Séverine dispose de deux écrans :
 - **Textes du site** (`/admin/textes`) : chaque page (et le menu, le pied de page, les titres d’onglets…) a un formulaire avec tous ses textes. On peut ajouter ou retirer des paragraphes et des éléments de liste. L’enregistrement est en ligne immédiatement ; « Revenir aux textes d’origine » efface la version enregistrée.
 - **Images & ordre** (`/admin/medias`) : chaque emplacement d’image du site (pictos bleus, galeries, photos) est listé par page. On peut glisser-déposer pour changer l’ordre d’affichage, masquer une image, modifier titre, légende (technique), lien et description, envoyer de nouvelles images (JPEG, PNG, WebP, TIFF, HEIC — converties en WebP) et revenir aux images d’origine. L’option « Détourer et bleuter » transforme un dessin sur fond blanc en picto bleu transparent.
 
+Les blocs facultatifs (témoignages, étapes de commande, disponibilité et prix des céramiques) restent masqués tant que leurs champs sont vides : il suffit de les remplir pour qu’ils apparaissent. Dans les pages légales, un lien s’écrit `[texte du lien](/adresse)`.
+
 Ces écrans nécessitent la migration `20261205231551_site_content_and_media.sql`. Les prix et durées des réservations restent modifiables uniquement dans le code (voir plus bas).
 
 ## Valeurs par défaut dans le dépôt
@@ -32,6 +34,7 @@ Les textes éditoriaux par défaut du site sont dans `src/content/`. Les composa
 | Titres et description SEO | [`src/content/seo.json`](../src/content/seo.json) |
 | Libellés partagés des galeries | [`src/content/galerie.json`](../src/content/galerie.json) |
 | Écran de connexion | [`src/content/login.json`](../src/content/login.json) |
+| Mentions légales, confidentialité, CGV | [`src/content/legal.json`](../src/content/legal.json) |
 
 Les imports et la validation TypeScript des fichiers JSON sont regroupés dans [`src/lib/content/`](../src/lib/content/).
 Ce guide concerne les pages publiques ; les écrans et textes de l’administration restent dans leurs composants existants.

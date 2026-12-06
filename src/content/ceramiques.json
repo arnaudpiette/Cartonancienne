@@ -22,43 +22,60 @@
         "title": "Oeufs alchimiques & amulettes",
         "description": "Spiritualiser la matière et concrétiser ses rêves : déposez une intention dans l’Œuf alchimique et laissez le Phénix couver votre projet. La durée de gestation vous appartient, de 40 jours à 9 mois.",
         "link": "",
-        "linkHref": ""
+        "linkHref": "",
+        "availability": "",
+        "price": ""
       },
       {
         "slug": "vaisselle",
         "title": "Vaisselle",
         "description": "",
         "link": "",
-        "linkHref": ""
+        "linkHref": "",
+        "availability": "",
+        "price": ""
       },
       {
         "slug": "porte-savon",
         "title": "Porte-savon",
         "description": "",
         "link": "",
-        "linkHref": ""
+        "linkHref": "",
+        "availability": "",
+        "price": ""
       },
       {
         "slug": "cadaques",
         "title": "Collection spéciale Cadaqués",
         "description": "",
         "link": "Voir la vidéo de la collection",
-        "linkHref": "https://www.instagram.com/reel/DaXXvrbo6Er/"
+        "linkHref": "https://www.instagram.com/reel/DaXXvrbo6Er/",
+        "availability": "",
+        "price": ""
       },
       {
         "slug": "pieces-uniques",
         "title": "Pièces uniques",
         "description": "",
         "link": "Voir la vidéo de l’Oeuf de dragon",
-        "linkHref": "https://www.instagram.com/reel/C7lsokQNBiD/"
+        "linkHref": "https://www.instagram.com/reel/C7lsokQNBiD/",
+        "availability": "",
+        "price": ""
       },
       {
         "slug": "commandes",
         "title": "Commandes et personnalisations",
         "description": "",
         "link": "",
-        "linkHref": ""
+        "linkHref": "",
+        "availability": "",
+        "price": ""
       }
     ]
+  },
+  "order": {
+    "link": "Demander une pièce de cette collection",
+    "availabilityLabel": "Disponibilité",
+    "priceLabel": "Prix"
   }
 }

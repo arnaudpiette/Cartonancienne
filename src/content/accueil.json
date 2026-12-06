@@ -6,7 +6,30 @@
       "Tout commence",
       "par un signe."
     ],
-    "eggAlt": "Oeuf Phoenix ivoire décoré par Séverine Piette"
+    "eggAlt": "Oeuf Phoenix ivoire décoré par Séverine Piette",
+    "quickLinksLabel": "Accès rapide",
+    "quickLinks": [
+      {
+        "label": "Tarot",
+        "href": "/tarot"
+      },
+      {
+        "label": "Illustration",
+        "href": "/illustrations"
+      },
+      {
+        "label": "Céramique",
+        "href": "/ceramiques"
+      },
+      {
+        "label": "Ateliers",
+        "href": "/ateliers"
+      }
+    ],
+    "cta": {
+      "label": "Réserver un tirage",
+      "href": "/reservation"
+    }
   },
   "atelier": {
     "caption": "Mon atelier"
@@ -50,11 +73,25 @@
     "eyebrow": "On parle de moi",
     "title": "Dans la presse",
     "description": "Une sélection d’articles et de rencontres autour de l’atelier.",
-    "link": "Voir les parutions"
+    "link": "Voir les parutions",
+    "outletsLabel": "Vu et lu dans",
+    "outlets": [
+      "JT de la RTBF",
+      "La Libre Belgique",
+      "So Soir",
+      "Weekend le Vif"
+    ]
   },
   "contact": {
     "href": "/contact",
     "description": "Une idée, un objet, une histoire à faire naître ?",
     "link": "Écrire à l’atelier"
+  },
+  "gift": {
+    "eyebrow": "Idée cadeau",
+    "title": "Offrir Le Bon Tarot",
+    "description": "Un bon cadeau pour une consultation de tarot — 50 €, 60 € ou 70 € — à glisser sous le sapin ou à offrir toute l’année.",
+    "link": "Commander un bon cadeau",
+    "href": "/contact?motif=bon-tarot#formulaire"
   }
 }

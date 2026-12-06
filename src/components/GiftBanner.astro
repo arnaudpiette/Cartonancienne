@@ -1,0 +1,12 @@
+---
+import ArrowIcon from './ArrowIcon.astro';
+/** Bandeau « bon cadeau » : masqué si son titre est vidé depuis l’admin. */
+interface Props { gift: { eyebrow: string; title: string; description: string; link: string; href: string } }
+const { gift } = Astro.props;
+---
+{gift.title.trim() && (
+  <aside class="gift-banner" aria-label={gift.eyebrow || gift.title}>
+    <div><p class="eyebrow">{gift.eyebrow}</p><p class="gift-banner-title">{gift.title}</p>{gift.description && <p class="gift-banner-text">{gift.description}</p>}</div>
+    <a class="gift-banner-link arrow-link" href={gift.href}>{gift.link} <ArrowIcon /></a>
+  </aside>
+)}

@@ -10,13 +10,17 @@ interface Props {
   sizes?: string;
   loading?: 'eager' | 'lazy';
   decorative?: boolean;
+  /** Qualité WebP : 70 garde le grain du papier et allège nettement les fichiers. */
+  quality?: number;
 }
 
-const { item, alt, class: className, widths = [480, 800, 1200], sizes = '(max-width: 700px) 100vw, 50vw', loading = 'lazy', decorative = false } = Astro.props;
+const { item, alt, class: className, widths = [480, 800, 1200], sizes = '(max-width: 700px) 100vw, 50vw', loading = 'lazy', decorative = false, quality = 70 } = Astro.props;
 const text = decorative ? '' : (alt ?? item?.alt ?? '');
 ---
 {item?.image ? (
-  <Image src={item.image} alt={text} aria-hidden={decorative ? 'true' : undefined} widths={widths} sizes={sizes} loading={loading} decoding="async" class={className} />
+  <Image src={item.image} alt={text} aria-hidden={decorative ? 'true' : undefined} widths={widths} sizes={sizes} quality={quality} loading={loading} decoding="async" class={className} />
+) : item?.url && item.width && item.height ? (
+  <Image src={item.url} width={item.width} height={item.height} alt={text} aria-hidden={decorative ? 'true' : undefined} widths={widths.filter((width) => width <= item.width!).concat(widths.some((width) => width > item.width!) ? [item.width] : [])} sizes={sizes} quality={quality} loading={loading} decoding="async" class={className} />
 ) : item?.url ? (
   <img src={item.url} alt={text} aria-hidden={decorative ? 'true' : undefined} width={item.width} height={item.height} loading={loading} decoding="async" class={className} />
 ) : null}

@@ -9,15 +9,50 @@ const site = await getSite(Astro);
 const { contact: contactContent } = site.content;
 const contactEmail = contactContent.email;
 const requested = Astro.url.searchParams.get('motif');
-const selected = requested && Object.hasOwn(contactContent.motives, requested) ? { label: contactMotif(requested, contactContent).label, href: contactHref(requested, contactContent) } : null;
+const motives = Object.entries(contactContent.motives) as [string, { label: string; subject: string; body: string }][];
+const selectedMotif = requested && Object.hasOwn(contactContent.motives, requested) ? requested : 'oeuvre';
+const subject = (Astro.url.searchParams.get('sujet') ?? '').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120).trim();
+const prefill = subject && contactContent.form.subjectPrefill.includes('{sujet}') ? contactContent.form.subjectPrefill.replace('{sujet}', subject) : contactMotif(selectedMotif, contactContent).body;
+const status = Astro.url.searchParams.get('envoi');
 ---
 <BaseLayout>
   <section class="page contact-page" aria-labelledby="contact-title">
     <div class="contact-intro ornamented-intro"><div><p class="eyebrow">{contactContent.intro.eyebrow}</p><h1 id="contact-title">{contactContent.intro.title}</h1><p>{contactContent.intro.description}</p></div><Picto item={site.first('contact.picto')} size="large" loading="eager" widths={[192, 288, 384, 512, 768]} sizes="(max-width: 760px) 225px, 390px" /></div>
-    {selected && <section class="contact-selection" aria-labelledby="contact-selection-title"><p class="eyebrow">{contactContent.selection.eyebrow}</p><h2 id="contact-selection-title">{selected.label}</h2><p>{contactContent.selection.description}</p><a class="contact-action arrow-link" href={selected.href}>{contactContent.selection.openLink} <ArrowIcon /></a><a class="contact-return arrow-link" href={contactContent.selection.returnHref}>{contactContent.selection.returnLink} <ArrowIcon /></a></section>}
+    <section class="contact-form-section" id="formulaire" aria-labelledby="contact-form-title">
+      <p class="eyebrow">{contactContent.form.eyebrow}</p><h2 id="contact-form-title">{contactContent.form.title}</h2>
+      {status === 'ok' && <p class="notice" role="status">{contactContent.form.success}</p>}
+      {status === 'erreur' && <p class="notice notice--error" role="alert">{contactContent.form.error}</p>}
+      {status === 'invalide' && <p class="notice notice--error" role="alert">{contactContent.form.invalid}</p>}
+      <form class="contact-form" method="post" action="/api/contact">
+        <input type="hidden" name="back" value="/contact" />
+        <input type="hidden" name="started" value={String(Date.now())} />
+        <label class="form-trap" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off" /></label>
+        <label>{contactContent.form.motifLabel}<select name="motif" data-motif>{motives.map(([key, motive]) => <option value={key} selected={key === selectedMotif} data-body={motive.body} data-subject={motive.subject}>{motive.label}</option>)}</select></label>
+        <div class="contact-form-row">
+          <label>{contactContent.form.nameLabel}<input name="name" autocomplete="name" maxlength="120" required /></label>
+          <label>{contactContent.form.emailLabel}<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+        </div>
+        <label>{contactContent.form.messageLabel}<textarea name="message" rows="7" maxlength="5000" required data-message>{prefill}</textarea></label>
+        <p class="contact-form-privacy">{contactContent.form.privacy} {contactContent.form.privacyLink.trim() && <a href={contactContent.form.privacyHref}>{contactContent.form.privacyLink}</a>}</p>
+        <div class="contact-form-actions"><button type="submit">{contactContent.form.submit}</button><a class="contact-return arrow-link" href={contactHref(selectedMotif, contactContent)} data-mailto>{contactContent.form.mailtoLink} <ArrowIcon /></a></div>
+      </form>
+    </section>
     <section class="contact-choices" id="demandes" aria-labelledby="contact-choices-title"><div class="contact-choices-heading"><p class="eyebrow">{contactContent.choices.eyebrow}</p><h2 id="contact-choices-title">{contactContent.choices.title}</h2></div><div class="contact-list">
-      {contactContent.choices.items.map(item => <article><span class="contact-number" aria-hidden="true">{item.number}</span><div><h3>{item.title}</h3><p>{item.description}</p>{item.links.map(link => <a class="arrow-link" href={contactPageHref(link.motif)}>{link.label} <ArrowIcon /></a>)}</div></article>)}
+      {contactContent.choices.items.map(item => <article><span class="contact-number" aria-hidden="true">{item.number}</span><div><h3>{item.title}</h3><p>{item.description}</p>{item.links.map(link => <a class="arrow-link" href={`${contactPageHref(link.motif)}#formulaire`}>{link.label} <ArrowIcon /></a>)}</div></article>)}
     </div></section>
-    <div class="contact-direct"><MediaImage item={site.first('contact.illustration')} alt={site.first('contact.illustration')?.alt || contactContent.direct.photoAlt} class="contact-direct-photo" widths={[190, 380]} sizes="190px" /><div class="contact-direct-copy"><p class="contact-name">{contactContent.direct.name}</p><p><a class="arrow-link" href={`mailto:${contactEmail}`}>{contactEmail} <ArrowIcon /></a></p><p><a href={contactContent.direct.phoneHref}>{contactContent.direct.phone}</a></p><p><a class="arrow-link" href={contactContent.direct.instagramHref} target="_blank" rel="noreferrer">{contactContent.direct.instagramHandle} <ArrowIcon /></a></p><p><a class="arrow-link" href={contactContent.direct.reservationHref}>{contactContent.direct.reservationLink} <ArrowIcon /></a></p></div></div>
+    <div class="contact-direct"><MediaImage item={site.first('contact.illustration')} alt={site.first('contact.illustration')?.alt || contactContent.direct.photoAlt} class="contact-direct-photo" widths={[190, 380]} sizes="190px" /><div class="contact-direct-copy"><p class="contact-name">{contactContent.direct.name}</p><p><a class="arrow-link" href={`mailto:${contactEmail}`}>{contactEmail} <ArrowIcon /></a></p><p><a href={contactContent.direct.phoneHref}>{contactContent.direct.phone}</a></p>{contactContent.direct.whatsappHref && <p><a class="arrow-link" href={contactContent.direct.whatsappHref} target="_blank" rel="noreferrer">{contactContent.direct.whatsappLabel} <ArrowIcon /></a></p>}<p><a class="arrow-link" href={contactContent.direct.instagramHref} target="_blank" rel="noreferrer">{contactContent.direct.instagramHandle} <ArrowIcon /></a></p><p><a class="arrow-link" href={contactContent.direct.reservationHref}>{contactContent.direct.reservationLink} <ArrowIcon /></a></p></div></div>
   </section>
 </BaseLayout>
+<script>
+  // Changer de demande remplace le message préparé tant qu’il n’a pas été modifié.
+  const select = document.querySelector<HTMLSelectElement>('[data-motif]');
+  const message = document.querySelector<HTMLTextAreaElement>('[data-message]');
+  const mailto = document.querySelector<HTMLAnchorElement>('[data-mailto]');
+  let prepared = message?.value ?? '';
+  select?.addEventListener('change', () => {
+    const body = select.selectedOptions[0]?.dataset.body ?? '';
+    const subject = select.selectedOptions[0]?.dataset.subject ?? '';
+    if (message && message.value.trim() === prepared.trim()) { message.value = body; prepared = body; }
+    if (mailto) { const url = new URL(mailto.href); url.searchParams.set('subject', subject); url.searchParams.set('body', body); mailto.href = url.href.replace(/\+/g, '%20'); }
+  });
+</script>
