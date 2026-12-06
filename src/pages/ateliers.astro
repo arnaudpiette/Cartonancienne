@@ -4,10 +4,12 @@ import ArrowIcon from '../components/ArrowIcon.astro';
 import EditorialGallery from '../components/EditorialGallery.astro';
 import MediaImage from '../components/MediaImage.astro';
 import Picto from '../components/Picto.astro';
+import Testimonials from '../components/Testimonials.astro';
 import { contactPageHref } from '../data/contact';
 import { getSite } from '../lib/site';
 const site = await getSite(Astro);
 const { ateliers } = site.content;
+const notifyStatus = Astro.url.searchParams.get('inscription');
 const workshops = ateliers.cards.map((card) => {
   const [cover, ...gallery] = site.media(`ateliers.${card.slug}`);
   return { ...card, cover, gallery };
@@ -40,9 +42,28 @@ const workshops = ateliers.cards.map((card) => {
     ))}
   </section>
   <section class="section editorial-section workshop-editorial"><p class="eyebrow">{ateliers.editorial.eyebrow}</p><h2>{ateliers.editorial.title}</h2>{ateliers.editorial.paragraphs.map(paragraph => <p>{paragraph}</p>)}<a class="text-link arrow-link" href={contactPageHref(ateliers.editorial.finalContactMotif)}>{ateliers.editorial.finalLink} <ArrowIcon /></a></section>
+  <Testimonials content={ateliers.testimonials} />
   <section class="workshop-actions section" aria-label={ateliers.workshopActions.ariaLabel}>
     <article class="workshop-action workshop-action--dates">
-      <div class="workshop-action-copy"><p class="eyebrow">{ateliers.workshopActions.dates.eyebrow}</p><h2>{ateliers.workshopActions.dates.title}</h2><p>{ateliers.workshopActions.dates.description}</p><a class="text-link arrow-link" href={contactPageHref(ateliers.workshopActions.dates.contactMotif)}>{ateliers.workshopActions.dates.link} <ArrowIcon /></a></div>
+      <div class="workshop-action-copy"><p class="eyebrow">{ateliers.workshopActions.dates.eyebrow}</p><h2>{ateliers.workshopActions.dates.title}</h2><p>{ateliers.workshopActions.dates.description}</p>
+        <form class="notify-form" id="prochaines-dates" method="post" action="/api/contact">
+          <p class="notify-title">{ateliers.notify.title}</p>
+          <p class="notify-text">{ateliers.notify.description}</p>
+          {notifyStatus === 'ok' && <p class="notice" role="status">{ateliers.notify.success}</p>}
+          {(notifyStatus === 'erreur' || notifyStatus === 'invalide') && <p class="notice notice--error" role="alert">{ateliers.notify.error}</p>}
+          <input type="hidden" name="motif" value={ateliers.workshopActions.dates.contactMotif} />
+          <input type="hidden" name="message" value={ateliers.notify.message} />
+          <input type="hidden" name="back" value="/ateliers" />
+          <input type="hidden" name="started" value={String(Date.now())} />
+          <label class="form-trap" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <div class="notify-fields">
+            <label>{ateliers.notify.nameLabel}<input name="name" autocomplete="given-name" maxlength="120" required /></label>
+            <label>{ateliers.notify.emailLabel}<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+          </div>
+          <p class="contact-form-privacy">{ateliers.notify.privacy} {ateliers.notify.privacyLink.trim() && <a href={ateliers.notify.privacyHref}>{ateliers.notify.privacyLink}</a>}</p>
+          <button type="submit">{ateliers.notify.submit}</button>
+        </form>
+        <a class="text-link arrow-link" href={contactPageHref(ateliers.workshopActions.dates.contactMotif)}>{ateliers.workshopActions.dates.link} <ArrowIcon /></a></div>
     </article>
     <article class="workshop-action workshop-action--privatisation">
       <div class="workshop-action-copy"><p class="eyebrow">{ateliers.workshopActions.privatisation.eyebrow}</p><h2>{ateliers.workshopActions.privatisation.title}</h2><p>{ateliers.workshopActions.privatisation.description}</p><a class="text-link arrow-link" href={contactPageHref(ateliers.workshopActions.privatisation.contactMotif)}>{ateliers.workshopActions.privatisation.link} <ArrowIcon /></a></div>

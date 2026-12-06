@@ -6,6 +6,7 @@ import contactData from '../../content/contact.json';
 import footerData from '../../content/footer.json';
 import galerieData from '../../content/galerie.json';
 import illustrationsData from '../../content/illustrations.json';
+import legalData from '../../content/legal.json';
 import loginData from '../../content/login.json';
 import navigationData from '../../content/navigation.json';
 import oeuvresData from '../../content/oeuvres.json';
@@ -23,6 +24,7 @@ import type {
   GalleryContent,
   HomeContent,
   IllustrationsContent,
+  LegalContent,
   LoginContent,
   NavigationContent,
   PresseContent,
@@ -39,6 +41,7 @@ export const contact: ContactContent = contactData;
 export const footer = footerData satisfies FooterContent;
 export const galerie = galerieData satisfies GalleryContent;
 export const illustrations = illustrationsData satisfies IllustrationsContent;
+export const legal = legalData satisfies LegalContent;
 export const login = loginData satisfies LoginContent;
 export const navigation = {
   ...navigationData,

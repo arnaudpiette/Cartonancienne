@@ -29,6 +29,10 @@ const external = (href: string) => /^https?:\/\//.test(href);
     <EditorialGallery items={site.media('illustration.oeuvres-choisies')} label={content.selection.eyebrow} class="editorial-gallery--masonry" />
     {remoteArtworks.length > 0 && <div class="work-grid">{remoteArtworks.map((artwork) => <ArtworkCard artwork={artwork} />)}</div>}
   </section>
+  <section class="section commission-block" aria-labelledby="commission-title">
+    <div class="commission-copy"><p class="eyebrow">{content.commission.eyebrow}</p><h2 id="commission-title">{content.commission.title}</h2><p>{content.commission.description}</p><a class="commission-cta arrow-link" href={content.commission.href}>{content.commission.link} <ArrowIcon /></a></div>
+    {content.commission.steps.some(step => step.title.trim()) && <div class="commission-steps"><p class="eyebrow">{content.commission.stepsTitle}</p><ol>{content.commission.steps.filter(step => step.title.trim()).map(step => <li><strong>{step.title}</strong>{step.text && <span>{step.text}</span>}</li>)}</ol></div>}
+  </section>
   <section id="portfolio" class="section editorial-section illustration-block portfolio-block" aria-labelledby="portfolio-title">
     <div class="cabinet-heading"><span aria-hidden="true"></span><p class="eyebrow">{content.portfolio.eyebrow}</p><span aria-hidden="true"></span></div>
     <div class="portfolio-cover">

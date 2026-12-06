@@ -3,20 +3,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ArrowIcon from '../components/ArrowIcon.astro';
 import MediaImage from '../components/MediaImage.astro';
 import Picto from '../components/Picto.astro';
+import GiftBanner from '../components/GiftBanner.astro';
+import Testimonials from '../components/Testimonials.astro';
 import { contactPageHref } from '../data/contact';
 import { reservationHref } from '../data/booking';
 import { getSite } from '../lib/site';
 const site = await getSite(Astro);
-const { tarot: tarotContent } = site.content;
+const { tarot: tarotContent, accueil } = site.content;
 const bookingServices = { 'tarot-solo': tarotContent.bookingServices.solo, 'roue-astrologique': tarotContent.bookingServices.astrologicalWheel };
 ---
 <BaseLayout>
   <section class="offer-intro tarot-intro page ornamented-page"><div class="page-title-row"><div><p class="eyebrow">{tarotContent.intro.eyebrow}</p><h1>{tarotContent.intro.title}</h1></div><div class="tarot-symbols"><Picto item={site.first('tarot.picto')} size="large" loading="eager" widths={[192, 288, 384, 576, 768]} sizes="(max-width: 760px) 50vw, 300px" /></div></div><div class="tarot-intro-grid"><MediaImage item={site.first('tarot.image')} alt={site.first('tarot.image')?.alt || tarotContent.intro.imageAlt} /><div class="tarot-intro-copy">{tarotContent.intro.paragraphs.map(paragraph => <p>{paragraph}</p>)}<a class="text-link arrow-link" href={tarotContent.intro.linkHref}>{tarotContent.intro.link} <ArrowIcon /></a></div></div></section>
+  <GiftBanner gift={accueil.gift} />
   <section class="offers section" aria-labelledby="tarot-offers"><div class="cabinet-heading"><span aria-hidden="true"></span><p class="eyebrow">{tarotContent.offersHeading.eyebrow}</p><span aria-hidden="true"></span></div><h2 id="tarot-offers">{tarotContent.offersHeading.title}</h2><Picto item={site.first('tarot.portes')} class="section-side-ornament tarot-dream-about" size="large" widths={[192, 288, 384, 576, 768]} sizes="(max-width: 760px) 60vw, 320px" /><div class="offer-grid">
     <article class="offer-card offer-card-bookable"><p class="eyebrow">{tarotContent.offers.solo.number}</p><p class="offer-status">{tarotContent.offers.solo.status}</p><h3>{tarotContent.offers.solo.title}</h3><p>{bookingServices['tarot-solo'].description}</p><p class="offer-price">{bookingServices['tarot-solo'].price} € · {bookingServices['tarot-solo'].duration} {tarotContent.pricingDurationUnit}</p><a class="text-link arrow-link" href={reservationHref('tarot-solo')}>{tarotContent.offers.solo.link} <ArrowIcon /></a></article>
     <article class="offer-card offer-card-bookable"><p class="eyebrow">{tarotContent.offers.astrologicalWheel.number}</p><p class="offer-status">{tarotContent.offers.astrologicalWheel.status}</p><h3>{tarotContent.offers.astrologicalWheel.title}</h3><p>{bookingServices['roue-astrologique'].description}</p><p class="offer-price">{bookingServices['roue-astrologique'].price} € · {bookingServices['roue-astrologique'].duration} {tarotContent.pricingDurationUnit}</p><a class="text-link arrow-link" href={reservationHref('roue-astrologique')}>{tarotContent.offers.astrologicalWheel.link} <ArrowIcon /></a></article>
     <article class="offer-card"><p class="eyebrow">{tarotContent.offers.event.number}</p><h3>{tarotContent.offers.event.title}</h3><p>{tarotContent.offers.event.description}</p><a class="text-link arrow-link" href={contactPageHref(tarotContent.offers.event.contactMotif)}>{tarotContent.offers.event.link} <ArrowIcon /></a></article>
     <article class="offer-card"><p class="eyebrow">{tarotContent.offers.gift.number}</p><h3>{tarotContent.offers.gift.title}</h3><p>{tarotContent.offers.gift.description}</p><a class="text-link arrow-link" href={contactPageHref(tarotContent.offers.gift.contactMotif)}>{tarotContent.offers.gift.link} <ArrowIcon /></a></article>
   </div></section>
+  <Testimonials content={tarotContent.testimonials} />
   <section class="section editorial-section"><p class="eyebrow">{tarotContent.editorial.eyebrow}</p><h2>{tarotContent.editorial.title}</h2>{tarotContent.editorial.paragraphs.map(paragraph => <p>{paragraph}</p>)}</section>
 </BaseLayout>

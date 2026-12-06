@@ -23,5 +23,19 @@
     "eyebrow": "Œuvres choisies",
     "title": "Un mélange de dessins",
     "description": "Gravures, crayon fusain, plume, expositions et commandes."
+  },
+  "commission": {
+    "eyebrow": "Commandes",
+    "title": "Une illustration sur mesure ?",
+    "description": "Presse, identité visuelle, emballage, affiche, carte, faire-part ou tatouage : je dessine votre projet au trait, à la gravure ou au collage.",
+    "link": "Parler de votre projet",
+    "href": "/contact?motif=illustration#formulaire",
+    "stepsTitle": "Comment ça se passe",
+    "steps": [
+      {
+        "title": "",
+        "text": ""
+      }
+    ]
   }
 }

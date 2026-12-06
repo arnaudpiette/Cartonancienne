@@ -6,6 +6,7 @@ import contact from '../content/contact.json';
 import footer from '../content/footer.json';
 import galerie from '../content/galerie.json';
 import illustrations from '../content/illustrations.json';
+import legal from '../content/legal.json';
 import login from '../content/login.json';
 import navigation from '../content/navigation.json';
 import presse from '../content/presse.json';
@@ -33,6 +34,7 @@ export const contentDefaults = {
   galerie,
   seo,
   login,
+  legal,
 };
 
 export type SiteContent = typeof contentDefaults;
@@ -53,6 +55,7 @@ export const contentPages: { key: ContentPage; label: string; href?: string }[] 
   { key: 'galerie', label: 'Galeries (textes communs)' },
   { key: 'seo', label: 'Référencement (titres des onglets)' },
   { key: 'login', label: 'Page de connexion', href: '/login' },
+  { key: 'legal', label: 'Mentions légales, confidentialité et CGV', href: '/mentions-legales' },
 ];
 
 export function isContentPage(value: unknown): value is ContentPage {

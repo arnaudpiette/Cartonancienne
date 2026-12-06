@@ -5,6 +5,7 @@ import MediaImage from '../components/MediaImage.astro';
 import MediaGallery from '../components/MediaGallery.astro';
 import Picto from '../components/Picto.astro';
 import ArrowIcon from '../components/ArrowIcon.astro';
+import GiftBanner from '../components/GiftBanner.astro';
 import { publishedPortfolio } from '../lib/portfolio';
 import { getSite } from '../lib/site';
 const site = await getSite(Astro);
@@ -17,8 +18,10 @@ const egg = site.first('accueil.oeuf');
     <h1 id="hero-title">{accueil.hero.titleLines.map(line => <span>{line}</span>)}</h1>
     <MediaImage item={egg} alt={egg?.alt || accueil.hero.eggAlt} widths={[480,640,900,1086]} sizes="(max-width: 700px) 70vw, 38vw" loading="eager" class="hero-egg" />
     <HeroEggAnimation />
+    <nav class="hero-quick" aria-label={accueil.hero.quickLinksLabel}>{accueil.hero.quickLinks.filter(link => link.label.trim()).map(link => <a href={link.href}>{link.label}</a>)}{accueil.hero.cta.label.trim() && <a class="hero-quick-cta" href={accueil.hero.cta.href}>{accueil.hero.cta.label}</a>}</nav>
     <a class="scroll-cue" href="#cabinet-title">{accueil.hero.scrollLabel} <svg class="arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16M5 13l7 7 7-7" /></svg></a>
   </section>
+  <GiftBanner gift={accueil.gift} />
   <div class="cabinet-ornament" aria-hidden="true"><Picto item={site.first('accueil.cabinet-picto')} size="large" /></div>
   <MediaGallery items={site.media('accueil.cabinet')} artworks={cabinetExtras} eyebrow={galerie.eyebrow} title={accueil.gallery.title} linkLabel={galerie.cardLink} />
   <nav class="gallery-links" aria-label={accueil.gallery.linksLabel}><a class="text-link arrow-link" href={accueil.gallery.illustrationsHref}>{accueil.gallery.illustrationsLink} <ArrowIcon /></a><a class="text-link arrow-link" href={accueil.gallery.ceramicsHref}>{accueil.gallery.ceramicsLink} <ArrowIcon /></a></nav>
@@ -29,6 +32,6 @@ const egg = site.first('accueil.oeuf');
   </section>
   <section class="about-tease section"><div><p class="eyebrow">{accueil.about.eyebrow}</p><h2 class="about-quote">{accueil.about.title}</h2><a class="text-link arrow-link" href={accueil.about.href}>{accueil.about.link} <ArrowIcon /></a></div><MediaImage item={site.first('accueil.portrait')} /></section>
   <section id="atelier" class="atelier-section" aria-labelledby="atelier-caption"><figure><figcaption id="atelier-caption"><Picto item={site.first('accueil.atelier-picto')} size="small" />{accueil.atelier.caption}</figcaption><MediaImage item={site.first('accueil.atelier')} widths={[768,1200,1800,2400]} sizes="100vw" loading="eager" class="atelier-wide" /></figure></section>
-  <section class="press section"><p class="eyebrow">{accueil.press.eyebrow}</p><h2>{accueil.press.title}</h2><p>{accueil.press.description}</p><a class="text-link arrow-link" href={accueil.press.href}>{accueil.press.link} <ArrowIcon /></a></section>
+  <section class="press section"><p class="eyebrow">{accueil.press.eyebrow}</p><h2>{accueil.press.title}</h2><p>{accueil.press.description}</p>{accueil.press.outlets.some(outlet => outlet.trim()) && <div class="press-outlets"><p class="eyebrow">{accueil.press.outletsLabel}</p><ul>{accueil.press.outlets.filter(outlet => outlet.trim()).map(outlet => <li>{outlet}</li>)}</ul></div>}<a class="text-link arrow-link" href={accueil.press.href}>{accueil.press.link} <ArrowIcon /></a></section>
   <section class="contact-cta"><Picto item={site.first('accueil.contact-picto')} size="medium" /><p>{accueil.contact.description}</p><a class="arrow-link" href={accueil.contact.href}>{accueil.contact.link} <ArrowIcon /></a></section>
 </BaseLayout>

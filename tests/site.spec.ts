@@ -204,7 +204,7 @@ for (const width of [375, 1440]) {
   test(`Public pages render without errors or horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-    for (const path of ['/', '/illustrations', '/ceramiques', '/oeuvres/la-lune', '/oeuvres/oeuf-phenix', '/oeuvres/assiette-au-crabe', '/oeuvres/carnet-moleskine', '/oeuvres/assiette-au-poulpe', '/oeuvres/cristaux', '/tarot', '/ateliers', '/reservation', '/bonjour', '/contact', '/mentions-legales', '/login']) {
+    for (const path of ['/', '/illustrations', '/ceramiques', '/oeuvres/la-lune', '/oeuvres/oeuf-phenix', '/oeuvres/assiette-au-crabe', '/oeuvres/carnet-moleskine', '/oeuvres/assiette-au-poulpe', '/oeuvres/cristaux', '/tarot', '/ateliers', '/reservation', '/bonjour', '/contact', '/mentions-legales', '/confidentialite', '/conditions-generales', '/login']) {
       const response = await page.goto(path); expect(response?.status(), path).toBe(200);
       await expect(page.locator('main h1'), path).toHaveCount(1);
       await expect(page.locator('.site-header .logo-signature'), path).toHaveText('Séverine Piette');
@@ -248,4 +248,81 @@ test('Images load on all public pages', async ({ page }) => {
       expect(naturalWidth, `${path} image ${index}: ${currentSrc}`).toBeGreaterThan(0);
     }
   }
+});
+
+test('Home shows quick access, booking CTA, gift banner, press outlets and structured data', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('.hero-quick a[href="/illustrations"]')).toBeVisible();
+  await expect(page.locator('.hero-quick-cta')).toHaveAttribute('href', '/reservation');
+  await expect(page.locator('.gift-banner-link')).toHaveAttribute('href', /motif=bon-tarot/);
+  await expect(page.locator('.press-outlets li')).toHaveCount(4);
+  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}');
+  expect(data['@type']).toBe('ProfessionalService');
+  expect(data.address.addressLocality).toBe('Bruxelles');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.reload();
+  await expect(page.locator('.hero-quick-cta')).toBeVisible();
+  await expect(page.locator('.hero-quick a[href="/illustrations"]')).toBeHidden();
+  // Les témoignages vides ne s’affichent jamais.
+  await page.goto('/tarot');
+  await expect(page.locator('.testimonials')).toHaveCount(0);
+  await expect(page.locator('.gift-banner')).toBeVisible();
+});
+
+test('Contact form sends a message (simulation) and prefills from the requested motive', async ({ page }) => {
+  await page.goto('/contact?motif=ceramique&sujet=Collection%20Cadaqu%C3%A9s#formulaire');
+  await expect(page.locator('select[name="motif"]')).toHaveValue('ceramique');
+  await expect(page.locator('textarea[name="message"]')).toHaveValue(/Collection Cadaqués/);
+  await expect(page.locator('.contact-form-privacy a')).toHaveAttribute('href', '/confidentialite');
+  await page.locator('input[name="name"]').fill('Camille Test');
+  await page.locator('input[name="email"]').fill('camille@example.org');
+  await page.waitForTimeout(2700);
+  await page.locator('.contact-form button[type="submit"]').click();
+  await expect(page).toHaveURL(/envoi=ok/);
+  await expect(page.locator('.contact-form-section .notice').first()).toBeVisible();
+});
+
+test('Contact API rejects foreign origins and invalid messages', async ({ request }) => {
+  const foreign = await request.post('/api/contact', { headers: { origin: 'https://evil.example' }, form: { motif: 'tarot', name: 'X', email: 'x@example.org', message: 'm' }, maxRedirects: 0 });
+  expect(foreign.status()).toBe(403);
+  const invalid = await request.post('/api/contact', { form: { motif: 'tarot', name: 'X', email: 'pas-une-adresse', message: 'm', back: '/contact' }, maxRedirects: 0 });
+  expect(invalid.status()).toBe(303);
+  expect(invalid.headers().location).toContain('envoi=invalide');
+  const redirectAttempt = await request.post('/api/contact', { form: { motif: 'tarot', name: 'X', email: 'x@example.org', message: 'm', back: 'https://evil.example' }, maxRedirects: 0 });
+  expect(redirectAttempt.headers().location).toMatch(/^\/contact\?/);
+});
+
+test('Workshop visitors can ask to be told about the next dates', async ({ page }) => {
+  await page.goto('/ateliers');
+  const form = page.locator('#prochaines-dates');
+  await form.locator('input[name="name"]').fill('Camille');
+  await form.locator('input[name="email"]').fill('camille@example.org');
+  await page.waitForTimeout(2700);
+  await form.locator('button[type="submit"]').click();
+  await expect(page).toHaveURL(/inscription=ok/);
+  await expect(page.locator('#prochaines-dates .notice')).toBeVisible();
+});
+
+test('Illustration commission and ceramic order links lead to the contact form', async ({ page }) => {
+  await page.goto('/illustrations');
+  await expect(page.locator('.commission-block .commission-cta')).toHaveAttribute('href', '/contact?motif=illustration#formulaire');
+  await expect(page.locator('.commission-steps')).toHaveCount(0);
+  await page.goto('/ceramiques');
+  await expect(page.locator('.collection-order a').first()).toHaveAttribute('href', /motif=ceramique&sujet=/);
+});
+
+test('Legal pages are linked from the footer with the site credit', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.locator('.footer-legal');
+  for (const [href, title] of [['/mentions-legales', 'Mentions légales'], ['/confidentialite', 'Politique de confidentialité'], ['/conditions-generales', 'Conditions générales de vente']]) {
+    await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1);
+    const response = await page.goto(href);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('main h1')).toHaveText(title);
+    await expect(page.locator('main')).not.toContainText('[');
+    await page.goto('/');
+  }
+  await expect(footer.locator('.footer-credit')).toHaveText('© 2026 arnaudpiette.com');
+  await expect(footer.locator('.footer-credit')).toHaveAttribute('href', 'https://arnaudpiette.com');
 });

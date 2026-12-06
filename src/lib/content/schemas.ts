@@ -5,7 +5,8 @@ export interface LinkContent {
 
 export interface HomeContent {
   brandSignature: string;
-  hero: { titleLines: string[]; eggAlt: string; scrollLabel: string };
+  hero: { titleLines: string[]; eggAlt: string; scrollLabel: string; quickLinksLabel: string; quickLinks: LinkContent[]; cta: LinkContent };
+  gift: { eyebrow: string; title: string; description: string; link: string; href: string };
   atelier: { caption: string };
   gallery: { title: string; linksLabel: string; illustrationsHref: string; illustrationsLink: string; ceramicsHref: string; ceramicsLink: string };
   splitLinks: {
@@ -14,7 +15,7 @@ export interface HomeContent {
     workshops: { href: string; eyebrow: string; title: string; link: string };
   };
   about: { href: string; eyebrow: string; title: string; link: string };
-  press: { href: string; eyebrow: string; title: string; description: string; link: string };
+  press: { href: string; eyebrow: string; title: string; description: string; link: string; outletsLabel: string; outlets: string[] };
   contact: { href: string; description: string; link: string };
 }
 
@@ -100,7 +101,7 @@ export interface NavigationContent {
 
 export interface FooterContent {
   homeHref: string; homeLabel: string; tagline: string; navLabel: string; copyright: string;
-  press: LinkContent; contact: LinkContent; instagram: LinkContent; legal: LinkContent; login: LinkContent;
+  press: LinkContent; contact: LinkContent; instagram: LinkContent; legal: LinkContent; privacy: LinkContent; terms: LinkContent; login: LinkContent; credit: LinkContent;
 }
 
 export interface SeoContent {
@@ -108,6 +109,7 @@ export interface SeoContent {
   defaultTitle: string;
   defaultDescription: string;
   pageTitles: Record<string, string>;
+  pageDescriptions: Record<string, string>;
 }
 
 export interface GalleryContent {
@@ -214,4 +216,25 @@ export interface LoginContent {
   showPassword: string;
   hidePassword: string;
   submit: string;
+}
+
+export interface TestimonialsContent {
+  eyebrow: string;
+  title: string;
+  items: { quote: string; author: string }[];
+}
+
+export interface LegalDocumentContent {
+  eyebrow: string;
+  title: string;
+  updated: string;
+  intro: string;
+  sections: { title: string; paragraphs: string[] }[];
+}
+
+export interface LegalContent {
+  linksLabel: string;
+  mentions: LegalDocumentContent;
+  privacy: LegalDocumentContent;
+  terms: LegalDocumentContent;
 }

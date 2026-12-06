@@ -1,0 +1,15 @@
+---
+/** Témoignages éditables depuis l’admin ; la section n’apparaît que si au moins un témoignage est rempli. */
+interface Props { content: { eyebrow: string; title: string; items: { quote: string; author: string }[] }; class?: string }
+const { content, class: className } = Astro.props;
+const items = content.items.filter((item) => item.quote.trim());
+---
+{items.length > 0 && (
+  <section class:list={['testimonials section', className]} aria-labelledby="testimonials-title">
+    <div class="cabinet-heading"><span aria-hidden="true"></span><p class="eyebrow">{content.eyebrow}</p><span aria-hidden="true"></span></div>
+    <h2 id="testimonials-title">{content.title}</h2>
+    <div class="testimonials-grid">
+      {items.map((item) => <figure><blockquote>« {item.quote.trim()} »</blockquote>{item.author.trim() && <figcaption>{item.author.trim()}</figcaption>}</figure>)}
+    </div>
+  </section>
+)}

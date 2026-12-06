@@ -1,7 +1,7 @@
 {
   "siteName": "La Cartonancienne",
   "defaultTitle": "La Cartonancienne",
-  "defaultDescription": "Les signes, les histoires et les objets de Séverine Piette.",
+  "defaultDescription": "Séverine Piette, illustratrice, céramiste et tarologue à Bruxelles : illustrations sur commande, céramiques gravées, tirages de tarot de Marseille et ateliers créatifs.",
   "pageTitles": {
     "/": "La Cartonancienne",
     "/bonjour": "Bonjour",
@@ -12,6 +12,23 @@
     "/ceramiques": "Céramique",
     "/presse": "Presse",
     "/reservation": "Réserver un tirage",
-    "/login": "Login"
+    "/login": "Login",
+    "/mentions-legales": "Mentions légales",
+    "/confidentialite": "Politique de confidentialité",
+    "/conditions-generales": "Conditions générales de vente"
+  },
+  "pageDescriptions": {
+    "/": "Séverine Piette, illustratrice, céramiste et tarologue à Bruxelles : illustrations sur commande, céramiques gravées, tirages de tarot de Marseille et ateliers créatifs.",
+    "/bonjour": "Dessinatrice et tarologue bruxelloise : le parcours de Séverine Piette, entre presse, illustration, gravure, céramique et tarot.",
+    "/tarot": "Consultations de tarot de Marseille et roue astrologique à Bruxelles avec Séverine Piette, en rendez-vous individuel ou en groupe. Bon cadeau disponible.",
+    "/ateliers": "Ateliers créatifs à Bruxelles (Forest) : frise illustrée, décor sur céramique, tarot & visionboard, collages surréalistes. Privatisation sur demande.",
+    "/contact": "Contacter Séverine Piette — La Cartonancienne : commande d’illustration, céramique, tirage de tarot, atelier ou privatisation.",
+    "/illustrations": "Illustrations de Séverine Piette : Panorama 20, gravures, fusain, plume et commandes pour la presse, l’édition et les marques. Portfolio à télécharger.",
+    "/ceramiques": "Céramiques illustrées de Séverine Piette : œufs alchimiques, vaisselle sgraffite et mishima, porte-savons, collection Cadaqués, pièces uniques et commandes.",
+    "/presse": "La Cartonancienne dans la presse : JT de la RTBF, La Libre Belgique, So Soir, Weekend le Vif.",
+    "/reservation": "Réserver en ligne une consultation de tarot ou une roue astrologique avec Séverine Piette à Bruxelles. Paiement sur place.",
+    "/mentions-legales": "Mentions légales du site La Cartonancienne de Séverine Piette : éditrice, hébergement, droits d’auteur.",
+    "/confidentialite": "Politique de confidentialité de La Cartonancienne : données collectées, finalités, durée de conservation et vos droits.",
+    "/conditions-generales": "Conditions générales de vente de La Cartonancienne : consultations de tarot, ateliers, bons cadeaux, illustrations et céramiques."
   }
 }

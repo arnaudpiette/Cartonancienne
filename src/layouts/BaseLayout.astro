@@ -1,18 +1,39 @@
 ---
 import '../styles/global.scss';
+import Analytics from '@vercel/analytics/astro';
 import { getSite } from '../lib/site';
 const { title, description, image, noindex } = Astro.props;
-const { accueil, footer, navigation: navigationContent, seo } = (await getSite(Astro)).content;
+const { accueil, contact, footer, navigation: navigationContent, seo, tarot } = (await getSite(Astro)).content;
 const navigation = { ...navigationContent, cta: navigationContent.login.cta };
 const pageTitles: Record<string, string> = seo.pageTitles;
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const pageTitle = title ?? pageTitles[currentPath] ?? seo.defaultTitle;
 const fullTitle = pageTitle === seo.siteName ? seo.siteName : `${pageTitle} — ${seo.siteName}`;
-const pageDescription = description ?? seo.defaultDescription;
+const pageDescriptions: Record<string, string> = seo.pageDescriptions;
+const pageDescription = description ?? (pageDescriptions[currentPath] || seo.defaultDescription);
 const base = Astro.site ?? Astro.url;
 const canonical = new URL(currentPath, base).href;
 const ogImage = new URL(image ?? '/og-default.jpg', base).href;
 const hideFromSearch = noindex ?? /^\/(admin|login)(\/|$)/.test(currentPath);
+// Données structurées : aident Google à afficher l’activité (Bruxelles, services, prix, Instagram).
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: seo.siteName,
+  description: seo.defaultDescription,
+  url: new URL('/', base).href,
+  image: ogImage,
+  email: contact.email,
+  telephone: contact.direct.phone.replace(/\s+/g, ''),
+  address: { '@type': 'PostalAddress', addressLocality: 'Bruxelles', addressCountry: 'BE' },
+  areaServed: 'Bruxelles',
+  founder: { '@type': 'Person', name: contact.direct.name, jobTitle: 'Illustratrice, céramiste et tarologue' },
+  sameAs: [contact.direct.instagramHref],
+  makesOffer: [tarot.bookingServices.solo, tarot.bookingServices.astrologicalWheel].map((service) => ({
+    '@type': 'Offer', priceCurrency: 'EUR', price: service.price, url: new URL('/reservation', base).href,
+    itemOffered: { '@type': 'Service', name: service.title, description: service.description },
+  })),
+};
 ---
 <!doctype html>
 <html lang="fr">
@@ -33,7 +54,9 @@ const hideFromSearch = noindex ?? /^\/(admin|login)(\/|$)/.test(currentPath);
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
+    {!hideFromSearch && <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
     <script is:inline>document.documentElement.classList.add('js');</script>
+    {!hideFromSearch && <Analytics />}
   </head>
   <body>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -75,7 +98,10 @@ const hideFromSearch = noindex ?? /^\/(admin|login)(\/|$)/.test(currentPath);
       <div class="footer-legal">
         <span>{footer.copyright}</span>
         <a href={footer.legal.href}>{footer.legal.label}</a>
+        <a href={footer.privacy.href}>{footer.privacy.label}</a>
+        <a href={footer.terms.href}>{footer.terms.label}</a>
         <a href={footer.login.href}>{footer.login.label}</a>
+        {footer.credit.label.trim() && <a class="footer-credit" href={footer.credit.href} target="_blank" rel="noopener">{footer.credit.label}</a>}
       </div>
     </footer>
     <script>

@@ -13,4 +13,4 @@ interface Props {
 
 const { item, class: className, size = 'medium', loading = 'lazy', widths = [144, 192, 288, 384, 576], sizes = '(max-width: 760px) 40vw, 260px' } = Astro.props;
 ---
-<MediaImage item={item} decorative class:list={['ornament', 'picto', `ornament--${size}`, className]} widths={widths} sizes={sizes} loading={loading} />
+<MediaImage item={item} decorative class:list={['ornament', 'picto', `ornament--${size}`, className]} widths={widths} sizes={sizes} quality={72} loading={loading} />

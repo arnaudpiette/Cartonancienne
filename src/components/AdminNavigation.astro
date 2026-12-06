@@ -1,5 +1,10 @@
 ---
+import { supabaseServer } from '../lib/supabase';
 const { active = 'home' } = Astro.props;
+// Sans plage ouverte à venir, personne ne peut réserver en ligne : on le signale sur toutes les pages admin.
+const client = supabaseServer(Astro.cookies, Astro.request);
+const { count, error } = client ? await client.from('availability_windows').select('id', { count: 'exact', head: true }).eq('kind', 'open').gt('end_at', new Date().toISOString()) : { count: null, error: true };
+const noOpenSlots = !error && count === 0;
 ---
 <nav class="admin-nav" aria-label="Navigation administrateur">
   <a href="/admin" data-admin-home aria-current={active === 'home' ? 'page' : undefined}>Accueil admin</a>
@@ -11,6 +16,8 @@ const { active = 'home' } = Astro.props;
   <a href="/">Voir le site</a>
   <form method="post" action="/api/logout"><button type="submit">Se déconnecter</button></form>
 </nav>
+{noOpenSlots && active !== 'agenda' && <p class="notice notice--error admin-slots-alert" role="status">Aucune plage de réservation ouverte : les visiteurs ne peuvent pas réserver de tirage en ligne. <a href="/admin/agenda">Ouvrir des créneaux dans Mon agenda</a></p>}
+{noOpenSlots && active === 'agenda' && <p class="notice notice--error admin-slots-alert" role="status">Aucune plage ouverte à venir : ajoutez une plage « Ouvrir les réservations » pour que les visiteurs puissent réserver.</p>}
 <script>
   function updateAdminNavigation() {
     const onHome = window.location.pathname.replace(/\/$/, '') === '/admin';
