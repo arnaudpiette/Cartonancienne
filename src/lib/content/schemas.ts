@@ -108,6 +108,7 @@ export interface SeoContent {
   siteName: string;
   defaultTitle: string;
   defaultDescription: string;
+  shareImageAlt: string;
   pageTitles: Record<string, string>;
   pageDescriptions: Record<string, string>;
 }

@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArtworkImage from '../../components/ArtworkImage.astro';
 import ArrowIcon from '../../components/ArrowIcon.astro';
@@ -17,9 +18,12 @@ const i = siblings.findIndex((item) => item.slug === artwork.slug);
 const previous = siblings.length > 1 ? siblings[(i - 1 + siblings.length) % siblings.length] : null;
 const next = siblings.length > 1 ? siblings[(i + 1) % siblings.length] : null;
 const hasCredit = !!artwork.credit && !/à confirmer|non renseigné/i.test(artwork.credit);
-const ogImage = artwork.imageUrl ?? artwork.image?.src;
+// Image de partage : version JPEG 1200 px plutôt que l’original (souvent un PNG lourd).
+const ogImage = artwork.imageUrl ?? (artwork.image ? (await getImage({ src: artwork.image, width: 1200, format: 'jpg', quality: 80 })).src : undefined);
+const plainDescription = artwork.description?.trim();
+const metaDescription = plainDescription && plainDescription.length >= 50 ? plainDescription : `${artwork.title}${plainDescription ? ` : ${plainDescription}` : ''} — ${artwork.categoryLabel.toLowerCase()} de Séverine Piette, La Cartonancienne (Bruxelles).`;
 ---
-<BaseLayout title={artwork.title} description={artwork.description || undefined} image={ogImage}>
+<BaseLayout title={`${artwork.title} — ${artwork.categoryLabel}`} description={metaDescription} image={ogImage}>
   <article class="artwork-page page">
     <a class="text-link arrow-link" href={returnPath}><ArrowIcon /> {galerie.detail.backLink}</a>
     <div class="artwork-detail">

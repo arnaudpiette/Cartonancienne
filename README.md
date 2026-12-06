@@ -56,6 +56,14 @@ Toutes les images et tous les pictos du site sont décrits par des « emplacemen
 
 Les images d’origine passent par `astro:assets` (sharp) avec une qualité de 70 (72 pour les pictos) et des variantes responsives. Les images envoyées depuis l’administration sont converties en WebP à l’envoi, puis servies elles aussi en variantes redimensionnées par `/_image` (le domaine Supabase Storage est autorisé dans `image.remotePatterns`).
 
+## Référencement (SEO)
+
+- `PUBLIC_SITE_URL` doit être l’adresse principale du site, **avec www** : `https://www.lacartonancienne.com`. Elle sert aux URL canoniques, au plan du site (`/sitemap-index.xml`), à `robots.txt` et aux images de partage. Une adresse qui redirige (sans www) ferait pointer Google vers une redirection.
+- Les URL n’ont pas de barre finale (`/tarot`) ; `/tarot/` redirige en 308.
+- Titres et descriptions de chaque page : `src/content/seo.json`, modifiables dans `/admin/textes` → Référencement. Les fiches œuvres utilisent leur titre et leur description.
+- Image de partage par défaut : `public/og-default.jpg` (1200 × 630, photo de l’atelier).
+- Données structurées : `ProfessionalService` sur toutes les pages, `WebSite` sur l’accueil.
+
 ## Conversion, contact et pages légales
 
 - Formulaire de contact (`/contact#formulaire`) et inscription « prochaines dates » (`/ateliers#prochaines-dates`) : `src/pages/api/contact.ts` et `src/lib/contact-message.ts` (contrôle de l’origine, validation, champ piège et délai minimal contre les robots, adresses de retour limitées).

@@ -257,7 +257,9 @@ test('Home shows quick access, booking CTA, gift banner, press outlets and struc
   await expect(page.locator('.hero-quick-cta')).toHaveAttribute('href', '/reservation');
   await expect(page.locator('.gift-banner-link')).toHaveAttribute('href', /motif=bon-tarot/);
   await expect(page.locator('.press-outlets li')).toHaveCount(4);
-  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}');
+  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent() ?? '{}');
+  const website = JSON.parse(await page.locator('script[type="application/ld+json"]').nth(1).textContent() ?? '{}');
+  expect(website['@type']).toBe('WebSite');
   expect(data['@type']).toBe('ProfessionalService');
   expect(data.address.addressLocality).toBe('Bruxelles');
   await page.setViewportSize({ width: 375, height: 812 });
@@ -325,4 +327,22 @@ test('Legal pages are linked from the footer with the site credit', async ({ pag
   }
   await expect(footer.locator('.footer-credit')).toHaveText('© 2026 arnaudpiette.com');
   await expect(footer.locator('.footer-credit')).toHaveAttribute('href', 'https://arnaudpiette.com');
+});
+
+test('SEO basics: robots, share image, titles and artwork metadata', async ({ page, request }) => {
+  const robots = await request.get('/robots.txt');
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toMatch(/Sitemap: http:\/\/127\.0\.0\.1:4322\/sitemap-index\.xml/);
+  expect((await request.get('/og-default.jpg')).status()).toBe(200);
+  await page.goto('/');
+  await expect(page).toHaveTitle(/Bruxelles — La Cartonancienne$/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /max-image-preview:large/);
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '1200');
+  await page.goto('/oeuvres/la-lune');
+  await expect(page).toHaveTitle(/La Lune/);
+  const description = await page.locator('meta[name="description"]').getAttribute('content');
+  expect(description?.length ?? 0).toBeGreaterThan(50);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/_image\?|\.jpg/);
+  await page.goto('/page-qui-nexiste-pas');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });

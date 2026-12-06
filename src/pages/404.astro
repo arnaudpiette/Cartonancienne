@@ -6,7 +6,7 @@ import { getSite } from '../lib/site';
 const site = await getSite(Astro);
 Astro.response.status = 404;
 ---
-<BaseLayout title="Page introuvable">
+<BaseLayout title="Page introuvable" noindex>
   <section class="page">
     <div class="page-title-row">
       <div>
