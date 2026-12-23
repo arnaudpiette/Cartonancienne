@@ -606,3 +606,6 @@ body.dialog-open { overflow: hidden; }
   .footer-legal span, .footer-legal span:first-child { margin: 0 0 8px; }
   .footer-legal .footer-credit { margin-top: 8px; }
 }
+
+/* Retours à la ligne saisis dans /admin/textes : visibles sur les pages publiques */
+main p { white-space: pre-line; }

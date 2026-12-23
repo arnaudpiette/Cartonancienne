@@ -346,3 +346,19 @@ test('SEO basics: robots, share image, titles and artwork metadata', async ({ pa
   await page.goto('/page-qui-nexiste-pas');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
+
+test('Line breaks typed in the admin show on public pages, and templates add none', async ({ page }) => {
+  for (const path of ['/', '/bonjour', '/tarot', '/ateliers', '/contact', '/illustrations', '/ceramiques', '/presse', '/reservation', '/oeuvres/la-lune', '/confidentialite', '/conditions-generales', '/mentions-legales', '/login']) {
+    await page.goto(path);
+    const stray = await page.locator('main p').evaluateAll((items) => items.filter((item) => /\n/.test(item.textContent ?? '')).map((item) => item.textContent));
+    expect(stray, path).toEqual([]);
+  }
+  await page.goto('/ateliers');
+  const intro = page.locator('.workshop-intro h1 + p');
+  const heights = await intro.evaluate((item) => {
+    const lineHeight = parseFloat(getComputedStyle(item).lineHeight);
+    item.textContent = 'Un\nDeux\nTrois';
+    return { lines: Math.round(item.getBoundingClientRect().height / lineHeight) };
+  });
+  expect(heights.lines).toBe(3);
+});
