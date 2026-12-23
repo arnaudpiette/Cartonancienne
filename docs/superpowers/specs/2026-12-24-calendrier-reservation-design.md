@@ -1,6 +1,6 @@
 # Calendrier de réservation : conception
 
-Date : 24 décembre 2026. Statut : à valider par Arnaud. Rien n’est encore développé.
+Date : 24 décembre 2026. Statut : validée par Arnaud le 24 décembre 2026.
 
 ## Pourquoi
 
