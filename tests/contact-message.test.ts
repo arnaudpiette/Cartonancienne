@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { notificationAddress } from '../src/lib/notifications';
 import { test } from 'node:test';
 import { contactMailPayload, contactReturns, looksAutomated, validateContactMessage } from '../src/lib/contact-message';
 import { buildContent } from '../src/lib/site-content';
@@ -69,4 +70,10 @@ test('legal pages have content and the footer links to them', () => {
   assert.equal(content.footer.privacy.href, '/confidentialite');
   assert.equal(content.footer.terms.href, '/conditions-generales');
   assert.match(content.footer.credit.label, /2026 arnaudpiette\.com/);
+});
+
+test('site messages go to the notification mailbox, falling back to the admin sign-in address', () => {
+  assert.equal(notificationAddress('reservations@example.org', 'admin@example.org'), 'reservations@example.org');
+  assert.equal(notificationAddress('  ', 'admin@example.org'), 'admin@example.org');
+  assert.equal(notificationAddress(undefined, undefined), '');
 });

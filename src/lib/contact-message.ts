@@ -1,4 +1,4 @@
-import { bookingSender, sendBookingMail } from './notifications';
+import { bookingSender, notificationAddress, sendBookingMail } from './notifications';
 
 export type ContactMessage = { motif: string; name: string; email: string; message: string };
 
@@ -50,6 +50,6 @@ export async function deliverContactMessage(input: ContactMessage, subject: stri
     return { delivered: true, simulated: true };
   }
   if (mode !== 'live') throw new Error('Envoi d’e-mails non configuré');
-  const payload = contactMailPayload(input, subject, { adminEmail: import.meta.env.PRIVATE_ADMIN_EMAIL, from: import.meta.env.PRIVATE_MAIL_FROM });
+  const payload = contactMailPayload(input, subject, { adminEmail: notificationAddress(import.meta.env.PRIVATE_NOTIFY_EMAIL, import.meta.env.PRIVATE_ADMIN_EMAIL), from: import.meta.env.PRIVATE_MAIL_FROM });
   return sendBookingMail(payload as Parameters<typeof sendBookingMail>[0], import.meta.env.PRIVATE_RESEND_API_KEY, `contact-${crypto.randomUUID()}`);
 }
