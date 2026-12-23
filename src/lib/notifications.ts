@@ -38,10 +38,19 @@ export async function sendBookingMail(payload: ReturnType<typeof bookingMailPayl
   return { delivered: true, simulated: false, messageId: result.id };
 }
 
+/**
+ * Boîte qui reçoit les messages du site et les réponses des clients.
+ * PRIVATE_NOTIFY_EMAIL (ex. reservations@lacartonancienne.com) prime ; sinon PRIVATE_ADMIN_EMAIL,
+ * qui reste l’identifiant de connexion à l’administration et ne doit pas changer pour ça.
+ */
+export function notificationAddress(notify?: string, admin?: string) {
+  return notify?.trim() || admin?.trim() || '';
+}
+
 /** Delivery is opt-in: tests stay simulated unless PRIVATE_BOOKING_MAIL_MODE is exactly "live". */
 export async function notifyBookingRecipient(mail: BookingMail, recipient: BookingRecipient, notificationId: string) {
   const apiKey = import.meta.env.PRIVATE_RESEND_API_KEY;
-  const admin = import.meta.env.PRIVATE_ADMIN_EMAIL;
+  const admin = notificationAddress(import.meta.env.PRIVATE_NOTIFY_EMAIL, import.meta.env.PRIVATE_ADMIN_EMAIL);
   const to = recipient === 'customer' ? mail.customerEmail : admin;
   if (!to) throw new Error(`Destinataire ${recipient} non configuré`);
   if (import.meta.env.PRIVATE_BOOKING_MAIL_MODE !== 'live') {
