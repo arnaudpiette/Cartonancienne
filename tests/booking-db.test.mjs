@@ -12,7 +12,12 @@ test('Isolated PostgreSQL: migrations, RLS, conflicts, retries, DST and outbox',
   const admin = new pg.Client(connection); await admin.connect();
   await admin.query(`create database ${database}`);
   const pool = new pg.Pool({ ...connection, database });
-  t.after(async () => { await pool.end(); await admin.query(`drop database ${database} with (force)`); await admin.end(); });
+  t.after(async () => {
+    await pool.end();
+    // pool.end() rend la main avant la fermeture côté serveur : une suppression forcée couperait ces connexions en erreur.
+    for (let i = 0; i < 50 && (await admin.query('select 1 from pg_stat_activity where datname=$1', [database])).rowCount; i++) await new Promise(resolve => setTimeout(resolve, 20));
+    await admin.query(`drop database ${database} with (force)`); await admin.end();
+  });
   await pool.query(`do $$ begin if not exists(select from pg_roles where rolname='anon') then create role anon; end if; if not exists(select from pg_roles where rolname='authenticated') then create role authenticated; end if; end $$;
     create schema auth;
     create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
