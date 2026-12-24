@@ -16,4 +16,22 @@
   .calendar-day:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 1; }
   .calendar-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+/* Agenda de l’atelier */
+.agenda-calendar { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; margin-top: 28px;
+  .calendar { width: 100%; margin: 0; }
+  .calendar-day:not(.calendar-day--open) { color: var(--ink); }
+  .calendar-day:not(.calendar-day--open):hover { border-color: var(--line-strong); }
+  .calendar-day--selected:not(.calendar-day--open) { box-shadow: none; border: 2px solid var(--drawing-blue); }
+  .calendar-day--booked::after { content: ''; position: absolute; bottom: 7px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .calendar-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 0; font: 11px/1.5 var(--mono); color: var(--muted); }
+  .calendar-key { position: relative; display: inline-flex; justify-content: center; width: 16px; height: 16px; background: var(--drawing-blue); }
+  .calendar-key--booked { margin-left: 12px; &::after { content: ''; position: absolute; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--paper); } }
+  .agenda-day { max-width: 460px; margin: 0; h2 { font: 400 clamp(28px, 3vw, 38px)/1.1 var(--serif); letter-spacing: -.02em; margin: 0 0 10px; } }
+  .agenda-range { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; select { width: 100%; min-width: 0; padding-inline: 8px; } }
+  .agenda-check { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: #082246; } }
+  .agenda-day-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  .agenda-close { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .agenda-hint { font: 20px/1.5 var(--serif); max-width: 30em; margin: 0; }
+  @media (max-width: 860px) { grid-template-columns: minmax(0, 1fr); .agenda-day { padding: 20px 16px; } .agenda-range { gap: 6px; } }
+}
 @media (prefers-reduced-motion: reduce) { .calendar .calendar-day { transition: none; } }

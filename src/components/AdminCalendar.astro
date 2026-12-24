@@ -1,0 +1,59 @@
+---
+/** Calendrier de l’agenda : rendu par le serveur, liens et formulaire simples, sans JavaScript. */
+import type { AgendaDay } from '../lib/agenda';
+import { addMonths, dayLabel, horizonDay, monthGrid, monthLabel, weekdays } from '../lib/calendar';
+interface Props { month: string; today: string; days: Map<string, AgendaDay>; selected?: string }
+const { month, today, days, selected } = Astro.props;
+const last = horizonDay(today);
+const href = (target: string, day?: string) => `/admin/agenda?mois=${target}${day ? `&jour=${day}` : ''}#calendrier`;
+const arrows = [
+  { label: 'Mois précédent', sign: '‹', off: month <= today.slice(0, 7), href: href(addMonths(month, -1)) },
+  { label: 'Mois suivant', sign: '›', off: month >= last.slice(0, 7), href: href(addMonths(month, 1)) },
+];
+const state = (day: string) => {
+  const info = days.get(day);
+  return [info?.ranges.length ? 'ouvert' : 'fermé', info?.booked ? `${info.booked} rendez-vous` : ''].filter(Boolean).join(', ');
+};
+const ranges = (selected && days.get(selected)?.ranges) || [];
+const isOpen = ranges.length > 0;
+// Une plage unique commençant l’après-midi se range sous « Après-midi ».
+const morning = ranges.length > 1 || (ranges[0]?.start ?? '') < '13:00' ? ranges[0] : undefined;
+const afternoon = ranges[1] ?? (morning ? undefined : ranges[0]);
+const parts = [
+  { index: 1, label: 'Matin', on: !isOpen || !!morning, ...(morning ?? { start: '10:00', end: '13:00' }) },
+  { index: 2, label: 'Après-midi', on: !isOpen || !!afternoon, ...(afternoon ?? { start: '14:00', end: '18:00' }) },
+];
+const usual = Array.from({ length: 33 }, (_, index) => `${String(7 + Math.floor(index / 2)).padStart(2, '0')}:${index % 2 ? '30' : '00'}`);
+const times = [...new Set([...usual, ...ranges.flatMap(range => [range.start, range.end])])].sort();
+---
+<div class="agenda-calendar">
+  <div class="calendar">
+    <div class="calendar-header">
+      {arrows.map((arrow, index) => <>
+        {index === 1 && <h2 class="calendar-month" id="calendar-month">{monthLabel(month)}</h2>}
+        <a class="calendar-arrow" role="link" href={arrow.off ? undefined : arrow.href} aria-disabled={arrow.off ? 'true' : undefined} aria-label={arrow.label}><span aria-hidden="true">{arrow.sign}</span></a>
+      </>)}
+    </div>
+    <table aria-labelledby="calendar-month">
+      <thead><tr>{weekdays.map(([short, long]) => <th scope="col"><span aria-hidden="true">{short}</span><span class="calendar-sr-only">{long}</span></th>)}</tr></thead>
+      <tbody>{monthGrid(month).map(week => <tr>{week.map(day => <td>{day && (day < today || day > last ? Number(day.slice(8)) :
+        <a href={href(month, day)} aria-label={`${dayLabel(day)}, ${state(day)}`} aria-current={day === selected ? 'date' : undefined}
+          class:list={['calendar-day', { 'calendar-day--open': days.get(day)?.ranges.length, 'calendar-day--booked': days.get(day)?.booked, 'calendar-day--selected': day === selected }]}>{Number(day.slice(8))}</a>)}</td>)}</tr>)}</tbody>
+    </table>
+    <p class="calendar-legend"><span class="calendar-key" aria-hidden="true"></span> Jour ouvert <span class="calendar-key calendar-key--booked" aria-hidden="true"></span> Avec rendez-vous</p>
+  </div>
+  {selected ? <form class="agenda-form agenda-day" method="post" action="/api/admin/agenda">
+    <p class="eyebrow">{isOpen ? 'Jour ouvert' : 'Jour fermé'}</p>
+    <h2>{dayLabel(selected).replace(/^./, letter => letter.toUpperCase())}</h2>
+    <input type="hidden" name="day" value={selected} />
+    {parts.map(part => <div class="agenda-range">
+      <label class="agenda-check"><input type="checkbox" name={`on${part.index}`} checked={part.on} />{part.label}</label>
+      <select name={`start${part.index}`} aria-label={`${part.label}, début`}>{times.map(time => <option value={time} selected={time === part.start}>{time}</option>)}</select>
+      <span aria-hidden="true">–</span>
+      <select name={`end${part.index}`} aria-label={`${part.label}, fin`}>{times.map(time => <option value={time} selected={time === part.end}>{time}</option>)}</select>
+    </div>)}
+    <label for="repeat">Répéter</label>
+    <select id="repeat" name="repeat"><option value="0">Ce jour seulement</option><option value="4">Et les 4 semaines suivantes</option><option value="8">Et les 8 semaines suivantes</option></select>
+    <div class="agenda-day-actions"><button name="action" value="save">Enregistrer</button>{isOpen && <button class="agenda-close" name="action" value="close">Fermer ce jour</button>}</div>
+  </form> : <p class="agenda-hint">Touchez un jour pour l’ouvrir, changer ses heures ou le fermer. Un jour qui n’est pas bleu est fermé : pour vos vacances, il n’y a rien à bloquer.</p>}
+</div>

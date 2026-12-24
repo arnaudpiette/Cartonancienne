@@ -2,7 +2,7 @@
 // Il ne vérifie aucun droit ni aucune règle SQL : c’est le rôle de tests/booking-db.test.mjs.
 import { createServer } from 'node:http';
 
-const initial = () => ({ days: { 'tarot-solo': [], 'roue-astrologique': [] }, daysError: false, windows: [], appointments: [], rpcError: null });
+const initial = () => ({ days: { 'tarot-solo': [], 'roue-astrologique': [] }, daysError: false, tablesError: false, windows: [], appointments: [], rpcError: null });
 let state = initial(); let calls = [];
 const user = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'admin@example.test', app_metadata: { role: 'admin' }, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
 const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -27,6 +27,7 @@ createServer(async (request, response) => {
     calls.push({ fn: path.split('/').pop(), args: JSON.parse(raw) });
     return state.rpcError ? send({ message: state.rpcError, code: 'P0001' }, 400) : send(null);
   }
+  if (state.tablesError && path === '/rest/v1/availability_windows') return send({ message: 'panne simulée' }, 500);
   const rows = path === '/rest/v1/availability_windows' ? state.windows : path === '/rest/v1/appointments' ? state.appointments : [];
   return send(rows, 200, { 'Content-Range': `${rows.length ? `0-${rows.length - 1}` : '*'}/${rows.length}` });
 }).listen(55434, '127.0.0.1');
