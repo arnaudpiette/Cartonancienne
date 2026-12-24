@@ -117,7 +117,8 @@ export function initBooking() {
   function showDays(next: string[]) {
     days = next;
     if (!days.includes(day)) { day = ''; startAt = ''; }
-    if (!month) month = (day || days[0] || parisDay()).slice(0, 7);
+    // Toujours un mois où il reste un jour bleu, s’il en existe un.
+    if (!days.some(date => date.startsWith(month || '-'))) month = (days.find(date => date.slice(0, 7) >= month) ?? days[0] ?? parisDay()).slice(0, 7);
     renderCalendar();
     calendar.hidden = !days.length;
     closedService.hidden = !!days.length;
@@ -133,6 +134,8 @@ export function initBooking() {
     });
   }
   async function loadSlots() {
+    // Page restée ouverte depuis la veille : ce jour est passé, on relit le calendrier.
+    if (day < parisDay()) return loadDays();
     const previous = startAt;
     startAt = '';
     await read({ day }, async (data, signal) => {
@@ -212,7 +215,7 @@ export function initBooking() {
     renderCalendar();
   }));
   get<HTMLButtonElement>('#booking-other-service').addEventListener('click', () => { showStep(1); });
-  retry.addEventListener('click', () => { void (day ? loadSlots() : loadDays()); });
+  retry.addEventListener('click', () => { void loadDays(); });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (busy) return;

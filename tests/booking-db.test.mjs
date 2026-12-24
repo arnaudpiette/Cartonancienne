@@ -174,4 +174,15 @@ test('Isolated PostgreSQL: migrations, RLS, conflicts, retries, DST and outbox',
     const { rows } = await asRole('anon', "select to_char(start_at at time zone 'Europe/Paris','HH24:MI') as local from public.public_available_slots('tarot-solo','2031-03-30')");
     assert.deepEqual(rows.map(row => row.local), ['10:00', '10:30', '11:00', '11:30', '12:00']);
   });
+  await t.test('Three years of history do not slow the calendar down', async () => {
+    await pool.query("delete from public.availability_windows");
+    await pool.query(`insert into public.availability_windows(start_at,end_at,kind)
+      select (d + s) at time zone 'Europe/Paris', (d + e) at time zone 'Europe/Paris', 'open'
+      from (select ((now() at time zone 'Europe/Paris')::date + n) as d from generate_series(-1095, 60) n) days, (values (time '10:00', time '13:00'), (time '14:00', time '18:00')) hours(s, e)`);
+    await pool.query('analyze public.availability_windows');
+    const started = performance.now();
+    assert.equal((await openDays('tarot-solo', dayAt(1), dayAt(180))).length, 60);
+    const elapsed = performance.now() - started;
+    assert.ok(elapsed < 1000, `${Math.round(elapsed)} ms`);
+  });
 });

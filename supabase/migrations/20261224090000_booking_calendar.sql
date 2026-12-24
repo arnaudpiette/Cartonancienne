@@ -1,5 +1,8 @@
--- Calendrier de réservation : deux fonctions ajoutées, aucune table modifiée.
+-- Calendrier de réservation : deux fonctions et un index ajoutés, aucune colonne ni donnée modifiée.
 -- L'ancien parcours (public_available_slots, admin_set_availability) reste inchangé.
+
+-- Sans cet index, la lecture des jours relit tout l'historique des plages pour chaque horaire possible.
+create index if not exists availability_windows_period_idx on public.availability_windows using gist (tstzrange(start_at, end_at, '[)'));
 
 -- 1. Jours où il reste au moins un horaire à venir assez long pour la séance.
 --    N'expose que des dates : ni rendez-vous, ni plages, ni notes internes.

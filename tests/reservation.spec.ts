@@ -168,6 +168,33 @@ test('A day filled while the page was open loses its blue', async ({ page }) => 
   await expect(page.locator('#slots-status')).toContainText('Aucun créneau');
   await expect(page.getByRole('button', { name: `${dayLabel(day)}, disponible` })).toHaveCount(0);
 });
+test('When the shown month has no free day left, the calendar moves to the next free day', async ({ page }) => {
+  const far = dayAt(100); let taken = false;
+  await page.route('**/api/reservations?**', route => {
+    if (isDayRequest(route.request().url())) { taken = true; return route.fulfill({ json: { slots: [] } }); }
+    return route.fulfill({ json: { days: taken ? [far] : [day, far] } });
+  });
+  await page.goto('/reservation?offre=tarot-solo');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('button', { name: `${dayLabel(day)}, disponible` }).click();
+  await expect(page.locator('#calendar-month')).toHaveText(monthLabel(far.slice(0, 7)));
+  await expect(page.getByRole('button', { name: `${dayLabel(far)}, disponible` })).toBeVisible();
+});
+test('A page left open overnight refreshes instead of getting stuck on yesterday', async ({ page }) => {
+  const today = dayAt(0); let nextMorning = false;
+  await page.route('**/api/reservations?**', route => isDayRequest(route.request().url())
+    ? route.fulfill({ status: 400, json: { error: 'Choisissez un tirage et une date valides.' } })
+    : route.fulfill({ json: { days: nextMorning ? [day] : [today, day] } }));
+  await page.goto('/reservation?offre=tarot-solo');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  const stale = page.getByRole('button', { name: `${dayLabel(today)}, disponible` });
+  await expect(stale).toBeVisible();
+  nextMorning = true; await page.clock.setFixedTime(new Date(parisInstant(dayAt(1), '09:00')));
+  await stale.click();
+  await expect(stale).toHaveCount(0);
+  await expect(page.getByRole('button', { name: `${dayLabel(day)}, disponible` })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Réessayer' })).toBeHidden();
+});
 test('A late answer for the previous reading is ignored', async ({ page }) => {
   const roue = dayAt(33);
   await page.route('**/api/reservations?**', async route => {

@@ -78,7 +78,7 @@ Aucun créneau n’est ouvert et aucun rendez-vous n’est enregistré. Le visit
 
 ## Technique
 
-- **Base, migration additive (deux fonctions, aucune table modifiée) :**
+- **Base, migration additive (deux fonctions et un index de lecture, aucune donnée modifiée) :**
   - `public_available_days(p_service_slug text, p_from date, p_to date)` renvoie les jours ayant un horaire futur, en s’appuyant sur `public_available_slots`. Période plafonnée à 190 jours. `security definer`, `search_path` fixé, exécution pour `anon` et `authenticated`. Elle n’expose que des dates.
   - `admin_replace_days(p_days date[], p_ranges jsonb)` remplace les plages des jours donnés dans une seule transaction. Elle vérifie `admin_booking()`, le pas de 30 minutes, l’ordre, l’absence de chevauchement et les rendez-vous confirmés. Une liste vide ferme les jours. Elle refuse une plage existante à cheval sur deux jours. Exécution pour `authenticated` seulement.
 - **API :** `GET /api/reservations?service=…` sans `day` renvoie les jours ; avec `day`, le comportement actuel est conservé. `/api/admin/agenda` appelle la nouvelle fonction.
