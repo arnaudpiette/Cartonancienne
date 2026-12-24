@@ -2,9 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArrowIcon from '../components/ArrowIcon.astro';
 import Picto from '../components/Picto.astro';
-import { isBookingService, parisDay } from '../data/booking';
+import { isBookingService } from '../data/booking';
+import { weekdays } from '../lib/calendar';
 import { getSite } from '../lib/site';
 import '../styles/reservation.scss';
+import '../styles/calendar.scss';
 const site = await getSite(Astro);
 const { reservation: reservationContent, tarot } = site.content;
 const bookingServices = { 'tarot-solo': tarot.bookingServices.solo, 'roue-astrologique': tarot.bookingServices.astrologicalWheel };
@@ -43,10 +45,20 @@ Astro.response.headers.set('Cache-Control', 'no-store');
         <p class="eyebrow">{reservationContent.steps.date.eyebrow}</p>
         <h2 id="step-2-title" tabindex="-1">{reservationContent.steps.date.title}</h2>
         <p class="booking-context" data-service-context></p>
-        <label for="booking-day">{reservationContent.steps.date.dateLabel}</label>
-        <input id="booking-day" name="day" type="date" value={parisDay()} min={parisDay()} required />
+        <p class="booking-note" id="booking-day-label">{reservationContent.steps.date.dateLabel}</p>
+        <div class="calendar" id="booking-calendar" role="group" aria-labelledby="booking-day-label" data-available={reservationContent.steps.date.calendar.available} hidden>
+          <div class="calendar-header">
+            <button type="button" class="calendar-arrow" data-calendar="-1" aria-label={reservationContent.steps.date.calendar.previous}><span aria-hidden="true">‹</span></button>
+            <p class="calendar-month" id="calendar-month" aria-live="polite"></p>
+            <button type="button" class="calendar-arrow" data-calendar="1" aria-label={reservationContent.steps.date.calendar.next}><span aria-hidden="true">›</span></button>
+          </div>
+          <table aria-labelledby="calendar-month">
+            <thead><tr>{weekdays.map(([short, long]) => <th scope="col"><span aria-hidden="true">{short}</span><span class="calendar-sr-only">{long}</span></th>)}</tr></thead>
+            <tbody id="calendar-days"></tbody>
+          </table>
+        </div>
         <div id="booking-slots" aria-busy="false">
-          <p class="booking-note" id="slots-status" role="status"></p>
+          <p class="booking-note" id="slots-status" role="status" tabindex="-1"></p>
           <button type="button" id="slots-retry" class="booking-secondary" hidden>{reservationContent.buttons.retry}</button>
           <fieldset id="slots-fieldset" hidden><legend>{reservationContent.steps.date.slotsLegend}</legend><div class="booking-slots" id="slots-options"></div></fieldset>
         </div>

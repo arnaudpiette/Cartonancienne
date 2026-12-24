@@ -11,6 +11,10 @@ export const weekdays = [
   ['lu', 'lundi'], ['ma', 'mardi'], ['me', 'mercredi'], ['je', 'jeudi'], ['ve', 'vendredi'], ['sa', 'samedi'], ['di', 'dimanche'],
 ] as const;
 
+export function parisDay(value = new Date()) {
+  return value.toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
+}
+
 export function isMonth(value: string) {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 }

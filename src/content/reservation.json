@@ -29,7 +29,12 @@
     "date": {
       "eyebrow": "Étape 2 sur 4",
       "title": "Choisir une date et un horaire",
-      "dateLabel": "Votre date · heures de Paris",
+      "dateLabel": "Choisissez un jour en bleu · heures de Paris",
+      "calendar": {
+        "previous": "Mois précédent",
+        "next": "Mois suivant",
+        "available": "disponible"
+      },
       "slotsLegend": "Choisir un horaire · Europe/Paris"
     },
     "details": {
@@ -61,7 +66,6 @@
     "questionLink": "Une question sur votre rendez-vous ? Contactez l’atelier"
   },
   "messages": {
-    "invalidDate": "Choisissez une date valide à partir d’aujourd’hui.",
     "searchingSlots": "Recherche des disponibilités…",
     "availabilityUnavailable": "Les disponibilités sont momentanément indisponibles.",
     "availableSlot": "horaire disponible.",
