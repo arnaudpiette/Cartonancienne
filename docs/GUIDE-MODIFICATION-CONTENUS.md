@@ -11,6 +11,19 @@ Les blocs facultatifs (témoignages, étapes de commande, disponibilité et prix
 
 Ces écrans nécessitent la migration `20261205231551_site_content_and_media.sql`. Les prix et durées des réservations restent modifiables uniquement dans le code (voir plus bas).
 
+## Ouvrir et fermer des jours de réservation
+
+Dans **Mon agenda** (`/admin/agenda`), les jours ouverts sont bleus. Un point signale un rendez-vous confirmé.
+
+1. Touchez un jour.
+2. Cochez « Matin », « Après-midi » ou les deux, et changez les heures si besoin.
+3. Pour garder les mêmes heures chaque semaine, choisissez 4 ou 8 semaines sous « Répéter ».
+4. Touchez « Enregistrer ». Le jour devient bleu, ici et sur la page de réservation.
+
+Pour retirer un jour, touchez-le puis « Fermer ce jour ». Un jour qui n’est pas bleu est fermé : pour des vacances, il n’y a rien à bloquer. Répéter remplace les heures déjà enregistrées sur les semaines concernées. Si un rendez-vous confirmé se trouve en dehors des nouvelles heures, rien n’est modifié et le jour concerné est indiqué.
+
+Quand aucun jour n’est ouvert, la page de réservation affiche « Les réservations reprennent bientôt ». Ce texte se modifie dans **Textes du site**, page « Réserver un tirage ».
+
 ## Valeurs par défaut dans le dépôt
 
 Les textes éditoriaux par défaut du site sont dans `src/content/`. Les composants et pages Astro affichent ces données sans en recopier les formulations.
