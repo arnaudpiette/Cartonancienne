@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addMonths, dayLabel, horizonDay, isMonth, monthGrid, monthLabel, repeatDays } from '../src/lib/calendar';
+import { isClosed } from '../src/lib/availability';
 
 test('Month grid starts on Monday and covers every day once', () => {
   assert.deepEqual(monthGrid('2027-01')[0], [null, null, null, null, '2027-01-01', '2027-01-02', '2027-01-03']);
@@ -27,4 +28,10 @@ test('Repetition keeps the weekday across clock changes', () => {
   assert.deepEqual(repeatDays('2027-03-22', 4), ['2027-03-22', '2027-03-29', '2027-04-05', '2027-04-12', '2027-04-19']);
   assert.deepEqual(repeatDays('2027-03-22', 0), ['2027-03-22']);
   assert.equal(repeatDays('2027-03-22', 8).length, 9);
+});
+test('Bookings are closed only when every reading was read and is empty', () => {
+  assert.equal(isClosed([[], []]), true);
+  assert.equal(isClosed([[], ['2027-01-07']]), false);
+  assert.equal(isClosed([[], null]), false);
+  assert.equal(isClosed([null, null]), false);
 });

@@ -9,6 +9,13 @@
     "link": "contactez l’atelier",
     "afterLink": "."
   },
+  "closed": {
+    "title": "Les réservations reprennent bientôt",
+    "description": "Aucun créneau n’est ouvert pour le moment. Écrivez à l’atelier pour convenir d’un rendez-vous ou être prévenu de la reprise.",
+    "href": "/contact#formulaire",
+    "link": "Écrire à l’atelier",
+    "otherService": "Choisir l’autre tirage"
+  },
   "progress": {
     "ariaLabel": "Étapes de réservation",
     "labels": [

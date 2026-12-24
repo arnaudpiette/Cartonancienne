@@ -40,3 +40,10 @@ test('media slots: unique keys and every default asset exists in src/assets', ()
     for (const item of slot.defaults) assert.ok(existsSync(new URL(`../src/assets/${item.asset}`, import.meta.url)), `${slot.key}: ${item.asset}`);
   }
 });
+
+test('Saved booking texts keep their changes and receive the new closing message', () => {
+  const content = buildContent([{ page: 'reservation', data: { intro: { title: 'Prendre rendez-vous' } } }]);
+  assert.equal(content.reservation.intro.title, 'Prendre rendez-vous');
+  assert.equal(content.reservation.closed.title, 'Les réservations reprennent bientôt');
+  assert.equal(content.reservation.steps.date.calendar.next, 'Mois suivant');
+});

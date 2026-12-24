@@ -4,7 +4,9 @@ import ArrowIcon from '../components/ArrowIcon.astro';
 import Picto from '../components/Picto.astro';
 import { isBookingService } from '../data/booking';
 import { weekdays } from '../lib/calendar';
+import { availableDays, isClosed } from '../lib/availability';
 import { getSite } from '../lib/site';
+import { supabaseServer } from '../lib/supabase';
 import '../styles/reservation.scss';
 import '../styles/calendar.scss';
 const site = await getSite(Astro);
@@ -13,11 +15,18 @@ const bookingServices = { 'tarot-solo': tarot.bookingServices.solo, 'roue-astrol
 const paymentOnSite = reservationContent.paymentOnSite;
 const requested = Astro.url.searchParams.get('offre');
 const selected = isBookingService(requested) ? requested : null;
+const client = supabaseServer(Astro.cookies, Astro.request);
+const closed = isClosed(await Promise.all([availableDays(client, 'tarot-solo'), availableDays(client, 'roue-astrologique')]));
 Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 <BaseLayout>
   <section class="reservation booking page" id="booking">
     <div class="page-title-row"><div><p class="eyebrow">{reservationContent.intro.eyebrow}</p><h1>{reservationContent.intro.title}</h1></div><Picto item={site.first('reservation.picto')} class="picto-flame" size="large" loading="eager" widths={[96, 144, 192, 288]} sizes="130px" /></div>
+    {closed ? <section class="booking-closed" aria-labelledby="closed-title">
+      <h2 id="closed-title">{reservationContent.closed.title}</h2>
+      <p class="booking-note">{reservationContent.closed.description}</p>
+      <div class="booking-actions"><a class="booking-link" href={reservationContent.closed.href}>{reservationContent.closed.link} <ArrowIcon /></a></div>
+    </section> : <>
     <noscript><p class="notice">{reservationContent.noscript.beforeLink} <a href={reservationContent.noscript.contactHref}>{reservationContent.noscript.link}</a>{reservationContent.noscript.afterLink}</p></noscript>
     <nav aria-label={reservationContent.progress.ariaLabel} id="booking-progress">
       <ol class="booking-progress">
@@ -60,6 +69,10 @@ Astro.response.headers.set('Cache-Control', 'no-store');
         <div id="booking-slots" aria-busy="false">
           <p class="booking-note" id="slots-status" role="status" tabindex="-1"></p>
           <button type="button" id="slots-retry" class="booking-secondary" hidden>{reservationContent.buttons.retry}</button>
+          <div id="booking-closed-service" data-title={reservationContent.closed.title} hidden>
+            <p class="booking-note">{reservationContent.closed.description}</p>
+            <div class="booking-closed-actions"><a class="booking-link" href={reservationContent.closed.href}>{reservationContent.closed.link} <ArrowIcon /></a><button type="button" id="booking-other-service" class="booking-secondary">{reservationContent.closed.otherService}</button></div>
+          </div>
           <fieldset id="slots-fieldset" hidden><legend>{reservationContent.steps.date.slotsLegend}</legend><div class="booking-slots" id="slots-options"></div></fieldset>
         </div>
         <div class="booking-actions"><button type="button" data-back class="booking-secondary">{reservationContent.buttons.back}</button><button type="button" data-next disabled>{reservationContent.buttons.continue} <span aria-hidden="true">→</span></button></div>
@@ -92,6 +105,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
       <p class="booking-note" id="booking-mail-status"></p>
       <a class="text-link arrow-link" href={reservationContent.confirmation.questionHref}>{reservationContent.confirmation.questionLink} <ArrowIcon /></a>
     </section>
+    </>}
   </section>
 </BaseLayout>
 <script>

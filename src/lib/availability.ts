@@ -13,3 +13,8 @@ export async function availableDays(client: Client | null, service: BookingServi
     return error ? null : (data ?? []).map((row: { day: string }) => row.day);
   } catch { return null; }
 }
+
+/** Fermé seulement si chaque lecture a réussi et ne contient aucun jour : une panne ne ressemble jamais à des vacances. */
+export function isClosed(results: (string[] | null)[]) {
+  return results.every(days => days?.length === 0);
+}

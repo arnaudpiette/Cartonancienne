@@ -7,12 +7,13 @@ type BookingResult = { id: string; startAt: string; duration: number; price: num
 
 export function initBooking() {
   const root = document.querySelector<HTMLElement>('#booking');
-  if (!root) return;
+  if (!root?.querySelector('#booking-form')) return; // Page absente, ou réservations fermées.
   const get = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const form = get<HTMLFormElement>('#booking-form');
   const panels = [...root.querySelectorAll<HTMLElement>('[data-step]')];
   const error = get<HTMLElement>('#booking-error');
   const calendar = get<HTMLElement>('#booking-calendar');
+  const closedService = get<HTMLElement>('#booking-closed-service');
   const arrows = [...calendar.querySelectorAll<HTMLButtonElement>('[data-calendar]')];
   const options = get<HTMLElement>('#slots-options');
   const status = get<HTMLElement>('#slots-status');
@@ -86,6 +87,7 @@ export function initBooking() {
     get<HTMLElement>('#slots-fieldset').hidden = true;
     retry.hidden = true;
     status.textContent = '';
+    closedService.hidden = true;
   }
   /** Une seule lecture à la fois : la suivante annule la précédente, dont la réponse tardive est ignorée. */
   async function read(query: Record<string, string>, apply: (data: any, signal: AbortSignal) => void | Promise<void>) {
@@ -117,7 +119,8 @@ export function initBooking() {
     if (!days.includes(day)) { day = ''; startAt = ''; }
     if (!month) month = (day || days[0] || parisDay()).slice(0, 7);
     renderCalendar();
-    calendar.hidden = false;
+    calendar.hidden = !days.length;
+    closedService.hidden = !!days.length;
   }
   async function loadDays() {
     const offer = selectedOffer();
@@ -125,7 +128,7 @@ export function initBooking() {
     if (!days.length) calendar.hidden = true;
     await read({}, data => {
       showDays(data.days);
-      status.textContent = days.length ? '' : reservation.messages.noAvailability;
+      status.textContent = days.length ? '' : closedService.dataset.title!;
       if (day) void loadSlots();
     });
   }
@@ -139,7 +142,7 @@ export function initBooking() {
         const fresh = await request({}, signal);
         if (signal.aborted) return;
         showDays(fresh.days);
-        status.textContent = reservation.messages.noAvailability;
+        status.textContent = days.length ? reservation.messages.noAvailability : closedService.dataset.title!;
         status.focus({ preventScroll: true });
         return;
       }
@@ -208,6 +211,7 @@ export function initBooking() {
     month = addMonths(month, Number(arrow.dataset.calendar));
     renderCalendar();
   }));
+  get<HTMLButtonElement>('#booking-other-service').addEventListener('click', () => { showStep(1); });
   retry.addEventListener('click', () => { void (day ? loadSlots() : loadDays()); });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

@@ -170,6 +170,7 @@ export interface PresseContent {
 export interface ReservationContent {
   intro: { eyebrow: string; title: string };
   noscript: { beforeLink: string; contactHref: string; link: string; afterLink: string };
+  closed: { title: string; description: string; href: string; link: string; otherService: string };
   progress: { ariaLabel: string; labels: string[] };
   steps: {
     service: { eyebrow: string; title: string; legend: string; servicePrefix: string; selectedLabel: string };
