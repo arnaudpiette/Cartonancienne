@@ -35,7 +35,7 @@ const key = name.replace(/^\d+$/, '');
 const isHref = /href$/i.test(name);
 const label = /^\d+$/.test(name) ? `${Number(name) + 1}` : isHref ? 'Adresse du lien' : (LABELS[name] ?? name.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()));
 const fieldName = `f:${path}`;
-const long = typeof value === 'string' && (value.length > 90 || value.includes('\n') || ['description', 'paragraph', 'body', 'lead', 'practical'].includes(key));
+const long = typeof value === 'string' && (value.length > 90 || value.includes('\n') || ['description', 'paragraph', 'body', 'lead', 'practical', 'quote'].includes(key) || /(^|\.)paragraphs\.\d+$/.test(path));
 const isArray = Array.isArray(value);
 const isObject = !!value && typeof value === 'object' && !isArray;
 const hidden = HIDDEN.has(name);

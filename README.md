@@ -21,7 +21,7 @@ Le build utilise `output: 'server'` et `@astrojs/vercel` dans `astro.config.mjs`
 
 - Astro/Vercel : pages, API et rendu serveur.
 - Supabase Auth, PostgreSQL et Storage : connexion, réservations, œuvres et médias. Le bucket `artworks` est privé ; `/api/artwork-image` contrôle la publication avant de servir une image.
-- Resend : transport des notifications de réservation et des messages du formulaire de contact lorsque `PRIVATE_BOOKING_MAIL_MODE` vaut `live`. En mode `simulation`, rien ne part ; avec toute autre valeur, le formulaire de contact affiche une erreur et propose d’écrire depuis la messagerie. Les messages sont envoyés à `PRIVATE_ADMIN_EMAIL`, avec l’adresse du visiteur en réponse (`reply_to`) ; ils ne sont pas stockés dans Supabase.
+- Resend : transport des notifications de réservation et des messages du formulaire de contact lorsque `PRIVATE_BOOKING_MAIL_MODE` vaut `live`. En mode `simulation`, rien ne part ; avec toute autre valeur, le formulaire de contact affiche une erreur et propose d’écrire depuis la messagerie. Les messages sont envoyés à `PRIVATE_NOTIFY_EMAIL` (à défaut `PRIVATE_ADMIN_EMAIL`, qui reste l’identifiant de connexion à l’administration), avec l’adresse du visiteur en réponse (`reply_to`) ; ils ne sont pas stockés dans Supabase.
 - Vercel Web Analytics : composant `@vercel/analytics` chargé sur les pages publiques (sans cookie). Les statistiques n’apparaissent qu’une fois Web Analytics activé dans le tableau de bord Vercel du projet.
 - One.com : DNS et messagerie du domaine. Le réglage `Reply-To` du site ne crée pas de boîte mail chez One.com.
 

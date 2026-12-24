@@ -39,6 +39,7 @@ const problem = Astro.url.searchParams.get('error');
     {page && meta && <>
       <a class="admin-back arrow-link" href="/admin/textes"><ArrowIcon /> Toutes les pages</a>
       {meta.href && <p class="admin-intro"><a class="text-link arrow-link" href={meta.href} target="_blank">Voir la page en ligne <ArrowIcon /></a></p>}
+      <p class="admin-hint">Dans les grands champs, la touche Entrée crée un retour à la ligne, visible tel quel sur le site.</p>
       <form class="admin-panel content-form" method="post" action="/api/admin/content" data-content-form>
         <input type="hidden" name="page" value={page} />
         <ContentFields value={content[page]} path="" name={page} />
