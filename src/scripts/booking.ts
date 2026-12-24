@@ -1,4 +1,5 @@
-import { bookingServices, formatParis, isBookingService, parisDay } from '../data/booking';
+import { bookingServices, formatParis, isBookingService } from '../data/booking';
+import { addMonths, dayLabel, horizonDay, monthGrid, monthLabel, parisDay } from '../lib/calendar';
 import { reservation } from '../lib/content';
 
 type Slot = { start_at: string; end_at: string };
@@ -6,17 +7,22 @@ type BookingResult = { id: string; startAt: string; duration: number; price: num
 
 export function initBooking() {
   const root = document.querySelector<HTMLElement>('#booking');
-  if (!root) return;
+  if (!root?.querySelector('#booking-form')) return; // Page absente, ou réservations fermées.
   const get = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const form = get<HTMLFormElement>('#booking-form');
   const panels = [...root.querySelectorAll<HTMLElement>('[data-step]')];
   const error = get<HTMLElement>('#booking-error');
-  const day = get<HTMLInputElement>('#booking-day');
+  const calendar = get<HTMLElement>('#booking-calendar');
+  const closedService = get<HTMLElement>('#booking-closed-service');
+  const arrows = [...calendar.querySelectorAll<HTMLButtonElement>('[data-calendar]')];
   const options = get<HTMLElement>('#slots-options');
   const status = get<HTMLElement>('#slots-status');
   const retry = get<HTMLButtonElement>('#slots-retry');
   const submit = get<HTMLButtonElement>('#booking-submit');
   let step = 1;
+  let days: string[] = [];
+  let day = '';
+  let month = '';
   let slots: Slot[] = [];
   let startAt = '';
   let busy = false;
@@ -44,32 +50,105 @@ export function initBooking() {
   function updateSlotButton() {
     get<HTMLButtonElement>('[data-step="2"] [data-next]').disabled = !slots.some(slot => slot.start_at === startAt);
   }
-  async function loadSlots() {
-    controller?.abort();
-    const current = new AbortController();
-    controller = current;
-    const previous = startAt;
-    startAt = '';
+  function renderCalendar() {
+    const today = parisDay();
+    const bounds: Record<string, string> = { '-1': today.slice(0, 7), '1': horizonDay(today).slice(0, 7) };
+    arrows.forEach(arrow => arrow.setAttribute('aria-disabled', String(month === bounds[arrow.dataset.calendar!])));
+    get<HTMLElement>('#calendar-month').textContent = monthLabel(month);
+    get<HTMLElement>('#calendar-days').replaceChildren(...monthGrid(month).map(week => {
+      const row = document.createElement('tr');
+      row.append(...week.map(date => {
+        const cell = document.createElement('td');
+        if (!date) return cell;
+        if (!days.includes(date)) { cell.textContent = String(Number(date.slice(8))); return cell; }
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'calendar-day calendar-day--open'; button.dataset.day = date;
+        button.textContent = String(Number(date.slice(8)));
+        button.setAttribute('aria-label', `${dayLabel(date)}, ${calendar.dataset.available}`);
+        button.addEventListener('click', () => { if (day !== date) startAt = ''; day = date; markSelectedDay(); void loadSlots(); });
+        cell.append(button);
+        return cell;
+      }));
+      return row;
+    }));
+    markSelectedDay();
+  }
+  function markSelectedDay() {
+    calendar.querySelectorAll<HTMLButtonElement>('[data-day]').forEach(button => {
+      const selected = button.dataset.day === day;
+      button.classList.toggle('calendar-day--selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  }
+  function clearSlots() {
     slots = [];
     updateSlotButton();
     options.replaceChildren();
     get<HTMLElement>('#slots-fieldset').hidden = true;
-    get<HTMLElement>('#booking-slots').setAttribute('aria-busy', 'false');
     retry.hidden = true;
-    const offer = selectedOffer();
-    get<HTMLElement>('[data-service-context]').textContent = offer ? `${offer.title} · ${offer.duration} ${reservation.messages.serviceDurationUnit} · ${offer.price} €` : '';
-    if (!day.value || !day.validity.valid || day.value < parisDay()) {
-      status.textContent = reservation.messages.invalidDate;
-      return;
-    }
+    status.textContent = '';
+    closedService.hidden = true;
+  }
+  /** Une seule lecture à la fois : la suivante annule la précédente, dont la réponse tardive est ignorée. */
+  async function read(query: Record<string, string>, apply: (data: any, signal: AbortSignal) => void | Promise<void>) {
+    controller?.abort();
+    const current = new AbortController();
+    controller = current;
+    clearSlots();
     status.textContent = reservation.messages.searchingSlots;
     get<HTMLElement>('#booking-slots').setAttribute('aria-busy', 'true');
     try {
-      const response = await fetch(`/api/reservations?${new URLSearchParams({ service: service() || '', day: day.value })}`, { signal: current.signal, cache: 'no-store' });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || reservation.messages.availabilityUnavailable);
-      if (controller !== current) return;
+      const data = await request(query, current.signal);
+      if (controller === current) await apply(data, current.signal);
+    } catch (cause) {
+      if (current.signal.aborted) return;
+      status.textContent = cause instanceof Error ? cause.message : reservation.messages.availabilityLoadFailed;
+      retry.hidden = false;
+    } finally {
+      if (controller === current) get<HTMLElement>('#booking-slots').setAttribute('aria-busy', 'false');
+    }
+  }
+  async function request(query: Record<string, string>, signal: AbortSignal) {
+    const response = await fetch(`/api/reservations?${new URLSearchParams({ service: service() || '', ...query })}`, { signal, cache: 'no-store' });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || reservation.messages.availabilityUnavailable);
+    return data;
+  }
+  function showDays(next: string[]) {
+    days = next;
+    if (!days.includes(day)) { day = ''; startAt = ''; }
+    // Toujours un mois où il reste un jour bleu, s’il en existe un.
+    if (!days.some(date => date.startsWith(month || '-'))) month = (days.find(date => date.slice(0, 7) >= month) ?? days[0] ?? parisDay()).slice(0, 7);
+    renderCalendar();
+    calendar.hidden = !days.length;
+    closedService.hidden = !!days.length;
+  }
+  async function loadDays() {
+    const offer = selectedOffer();
+    get<HTMLElement>('[data-service-context]').textContent = offer ? `${offer.title} · ${offer.duration} ${reservation.messages.serviceDurationUnit} · ${offer.price} €` : '';
+    if (!days.length) calendar.hidden = true;
+    await read({}, data => {
+      showDays(data.days);
+      status.textContent = days.length ? '' : closedService.dataset.title!;
+      if (day) void loadSlots();
+    });
+  }
+  async function loadSlots() {
+    // Page restée ouverte depuis la veille : ce jour est passé, on relit le calendrier.
+    if (day < parisDay()) return loadDays();
+    const previous = startAt;
+    startAt = '';
+    await read({ day }, async (data, signal) => {
       slots = data.slots;
+      if (!slots.length) {
+        // Le jour s’est rempli depuis l’affichage : on rafraîchit le calendrier.
+        const fresh = await request({}, signal);
+        if (signal.aborted) return;
+        showDays(fresh.days);
+        status.textContent = days.length ? reservation.messages.noAvailability : closedService.dataset.title!;
+        status.focus({ preventScroll: true });
+        return;
+      }
       startAt = slots.some(slot => slot.start_at === previous) ? previous : '';
       const formatter = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
       for (const slot of slots) {
@@ -81,16 +160,11 @@ export function initBooking() {
         label.append(input, document.createTextNode(formatter.format(new Date(slot.start_at))));
         options.append(label);
       }
-      get<HTMLElement>('#slots-fieldset').hidden = !slots.length;
-      status.textContent = slots.length ? `${slots.length} ${slots.length === 1 ? reservation.messages.availableSlot : reservation.messages.availableSlots}` : reservation.messages.noAvailability;
+      get<HTMLElement>('#slots-fieldset').hidden = false;
+      const label = dayLabel(day);
+      status.textContent = `${label.charAt(0).toUpperCase()}${label.slice(1)} · ${slots.length} ${slots.length === 1 ? reservation.messages.availableSlot : reservation.messages.availableSlots}`;
       updateSlotButton();
-    } catch (cause) {
-      if (current.signal.aborted) return;
-      status.textContent = cause instanceof Error ? cause.message : reservation.messages.availabilityLoadFailed;
-      retry.hidden = false;
-    } finally {
-      if (controller === current) get<HTMLElement>('#booking-slots').setAttribute('aria-busy', 'false');
-    }
+    });
   }
   function validateDetails() {
     let firstInvalid: HTMLInputElement | undefined;
@@ -121,7 +195,7 @@ export function initBooking() {
   }
   function next() {
     if (busy) return;
-    if (step === 1 && selectedOffer()) { showStep(2); void loadSlots(); }
+    if (step === 1 && selectedOffer()) { showStep(2); void loadDays(); }
     else if (step === 2 && slots.some(slot => slot.start_at === startAt)) showStep(3);
     else if (step === 3 && validateDetails()) { summary(get('#booking-summary')); showStep(4); }
   }
@@ -129,14 +203,19 @@ export function initBooking() {
   root.querySelectorAll<HTMLButtonElement>('[data-back]').forEach(button => button.addEventListener('click', () => {
     if (busy) return;
     showStep(step - 1);
-    if (step === 2) void loadSlots();
+    if (step === 2) void loadDays();
   }));
   root.querySelectorAll<HTMLInputElement>('[name="service"]').forEach(input => input.addEventListener('change', () => {
-    controller?.abort(); startAt = ''; slots = [];
+    controller?.abort(); startAt = ''; slots = []; days = []; day = ''; month = '';
     get<HTMLButtonElement>('[data-step="1"] [data-next]').disabled = false;
   }));
-  day.addEventListener('change', () => { startAt = ''; void loadSlots(); });
-  retry.addEventListener('click', () => { void loadSlots(); });
+  arrows.forEach(arrow => arrow.addEventListener('click', () => {
+    if (arrow.getAttribute('aria-disabled') === 'true') return;
+    month = addMonths(month, Number(arrow.dataset.calendar));
+    renderCalendar();
+  }));
+  get<HTMLButtonElement>('#booking-other-service').addEventListener('click', () => { showStep(1); });
+  retry.addEventListener('click', () => { void loadDays(); });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (busy) return;
@@ -155,7 +234,7 @@ export function initBooking() {
       const response = await fetch('/api/reservations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, requestId }) });
       const data = await response.json();
       if (!response.ok) {
-        if (response.status === 409) { startAt = ''; showStep(2); await loadSlots(); }
+        if (response.status === 409) { startAt = ''; day = ''; showStep(2); await loadDays(); }
         showError(data.error || reservation.messages.submitError);
         return;
       }

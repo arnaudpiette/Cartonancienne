@@ -1,15 +1,21 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const slot = { start_at: '2030-07-01T08:00:00.000Z', end_at: '2030-07-01T09:00:00.000Z' };
+import { addMonths, dayLabel, horizonDay, monthLabel, parisDay } from '../src/lib/calendar';
+import { dayAt, parisInstant } from './support/paris';
+
+const day = dayAt(30);
+const slot = { start_at: parisInstant(day, '10:00'), end_at: parisInstant(day, '11:00') };
+const isDayRequest = (url: string) => new URL(url).searchParams.has('day');
+const openDay = (page: Page) => page.getByRole('button', { name: /, disponible$/ });
 async function mockSlots(page: Page) {
-  await page.route('**/api/reservations?**', route => route.fulfill({ json: { slots: [slot] } }));
+  await page.route('**/api/reservations?**', route => route.fulfill({ json: isDayRequest(route.request().url()) ? { slots: [slot] } : { days: [day] } }));
 }
 async function choose(page: Page, service = 'tarot-solo') {
   await page.goto('/reservation');
   await page.locator(`[name="service"][value="${service}"]`).check();
   await page.getByRole('button', { name: 'Continuer' }).click();
-  await page.getByLabel('Votre date').fill('2030-07-01');
+  await openDay(page).click();
   await page.locator('[name="startAt"]').check();
   await page.getByRole('button', { name: 'Continuer' }).click();
 }
@@ -26,7 +32,7 @@ async function accessible(page: Page) {
 test('No false confirmation from URL, no calendar on step one, selection required', async ({ page }) => {
   await page.goto('/reservation?confirmation=fake');
   await expect(page.locator('#booking-confirmed')).toBeHidden();
-  await expect(page.getByLabel('Votre date')).toBeHidden();
+  await expect(page.locator('#booking-calendar')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Continuer' })).toBeDisabled();
   await expect(page.locator('[data-step]:visible')).toHaveCount(1);
   await accessible(page);
@@ -79,18 +85,132 @@ test('Changing service clears the old slot and requests the correct duration', a
   await page.locator('[value="roue-astrologique"]').check();
   const response = page.waitForRequest(request => request.url().includes('/api/reservations?') && request.url().includes('roue-astrologique'));
   await page.getByRole('button', { name: 'Continuer' }).click(); await response;
-  await expect(page.locator('[name="startAt"]')).not.toBeChecked();
+  await expect(openDay(page)).toBeVisible();
+  await expect(page.locator('[name="startAt"]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Continuer' })).toBeDisabled();
 });
-test('Empty availability, retrieval error and retry are explicit', async ({ page }) => {
+test('Failure to load the days is explicit and can be retried', async ({ page }) => {
   let fail = true;
-  await page.route('**/api/reservations?**', route => route.fulfill({ status: fail ? 503 : 200, json: fail ? { error: 'Indisponible pour le test' } : { slots: [] } }));
+  await page.route('**/api/reservations?**', route => route.fulfill(fail ? { status: 503, json: { error: 'Indisponible pour le test' } } : { json: { days: [day] } }));
   await page.goto('/reservation?offre=tarot-solo');
   await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(page.locator('#slots-status')).toContainText('Indisponible');
+  await expect(openDay(page)).toHaveCount(0);
   fail = false; await page.getByRole('button', { name: 'Réessayer' }).click();
-  await expect(page.locator('#slots-status')).toContainText('Aucun créneau');
+  await expect(openDay(page)).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Réessayer' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Continuer' })).toBeDisabled();
+});
+test('Failure to load the hours keeps the calendar and can be retried', async ({ page }) => {
+  let fail = true;
+  await page.route('**/api/reservations?**', route => route.fulfill(!isDayRequest(route.request().url()) ? { json: { days: [day] } } : fail ? { status: 503, json: { error: 'Horaires indisponibles' } } : { json: { slots: [slot] } }));
+  await page.goto('/reservation?offre=tarot-solo');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await openDay(page).click();
+  await expect(page.locator('#slots-status')).toContainText('Horaires indisponibles');
+  fail = false; await page.getByRole('button', { name: 'Réessayer' }).click();
+  await expect(page.locator('[name="startAt"]')).toHaveCount(1);
+});
+test('Only open days are blue buttons, in the month of the first open day', async ({ page }) => {
+  await mockSlots(page);
+  await page.goto('/reservation?offre=tarot-solo');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(page.locator('#calendar-month')).toHaveText(monthLabel(day.slice(0, 7)));
+  const button = page.getByRole('button', { name: `${dayLabel(day)}, disponible`, exact: true });
+  await expect(button).toHaveCount(1);
+  await expect(button).toHaveCSS('background-color', 'rgb(8, 34, 70)');
+  await expect(button).toHaveCSS('color', 'rgb(255, 253, 249)');
+  await expect(page.locator('#booking-calendar table button')).toHaveCount(1);
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS('background-color', 'rgb(8, 34, 70)');
+  await expect(page.locator('#slots-status')).toContainText('1 horaire disponible');
+  await expect(page.getByRole('button', { name: 'Continuer' })).toBeDisabled();
+  await page.locator('[name="startAt"]').check();
+  await expect(page.getByRole('button', { name: 'Continuer' })).toBeEnabled();
+});
+test('Months are limited to today and the six-month horizon', async ({ page }) => {
+  await mockSlots(page);
+  await page.goto('/reservation?offre=tarot-solo');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(openDay(page)).toBeVisible();
+  const month = page.locator('#calendar-month'), previous = page.getByRole('button', { name: 'Mois précédent' }), next = page.getByRole('button', { name: 'Mois suivant' });
+  const first = parisDay().slice(0, 7), last = horizonDay(parisDay()).slice(0, 7);
+  for (let i = 0; i < 8; i++) await previous.click({ force: true });
+  await expect(month).toHaveText(monthLabel(first)); await expect(previous).toBeDisabled();
+  await next.click(); await expect(month).toHaveText(monthLabel(addMonths(first, 1)));
+  for (let i = 0; i < 8; i++) await next.click({ force: true });
+  await expect(month).toHaveText(monthLabel(last)); await expect(next).toBeDisabled();
+});
+test('Calendar stays touchable, accessible and without overflow at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await mockSlots(page);
+  await page.goto('/reservation?offre=tarot-solo');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  const box = (await openDay(page).boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(40); expect(box.height).toBeGreaterThanOrEqual(40);
+  await openDay(page).click();
+  await expect(page.locator('[name="startAt"]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await accessible(page);
+});
+test('A day filled while the page was open loses its blue', async ({ page }) => {
+  let taken = false;
+  await page.route('**/api/reservations?**', route => {
+    if (isDayRequest(route.request().url())) { taken = true; return route.fulfill({ json: { slots: [] } }); }
+    return route.fulfill({ json: { days: taken ? [dayAt(31)] : [day, dayAt(31)] } });
+  });
+  await page.goto('/reservation?offre=tarot-solo');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('button', { name: `${dayLabel(day)}, disponible` }).click();
+  await expect(page.locator('#slots-status')).toContainText('Aucun créneau');
+  await expect(page.getByRole('button', { name: `${dayLabel(day)}, disponible` })).toHaveCount(0);
+});
+test('When the shown month has no free day left, the calendar moves to the next free day', async ({ page }) => {
+  const far = dayAt(100); let taken = false;
+  await page.route('**/api/reservations?**', route => {
+    if (isDayRequest(route.request().url())) { taken = true; return route.fulfill({ json: { slots: [] } }); }
+    return route.fulfill({ json: { days: taken ? [far] : [day, far] } });
+  });
+  await page.goto('/reservation?offre=tarot-solo');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('button', { name: `${dayLabel(day)}, disponible` }).click();
+  await expect(page.locator('#calendar-month')).toHaveText(monthLabel(far.slice(0, 7)));
+  await expect(page.getByRole('button', { name: `${dayLabel(far)}, disponible` })).toBeVisible();
+});
+test('A page left open overnight refreshes instead of getting stuck on yesterday', async ({ page }) => {
+  const today = dayAt(0); let nextMorning = false;
+  await page.route('**/api/reservations?**', route => isDayRequest(route.request().url())
+    ? route.fulfill({ status: 400, json: { error: 'Choisissez un tirage et une date valides.' } })
+    : route.fulfill({ json: { days: nextMorning ? [day] : [today, day] } }));
+  await page.goto('/reservation?offre=tarot-solo');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  const stale = page.getByRole('button', { name: `${dayLabel(today)}, disponible` });
+  await expect(stale).toBeVisible();
+  nextMorning = true; await page.clock.setFixedTime(new Date(parisInstant(dayAt(1), '09:00')));
+  await stale.click();
+  await expect(stale).toHaveCount(0);
+  await expect(page.getByRole('button', { name: `${dayLabel(day)}, disponible` })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Réessayer' })).toBeHidden();
+});
+test('A late answer for the previous reading is ignored', async ({ page }) => {
+  const roue = dayAt(33);
+  await page.route('**/api/reservations?**', async route => {
+    const solo = route.request().url().includes('tarot-solo');
+    if (solo) await new Promise(resolve => setTimeout(resolve, 900));
+    await route.fulfill({ json: { days: [solo ? day : roue] } }).catch(() => {});
+  });
+  await page.goto('/reservation?offre=tarot-solo');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('button', { name: 'Retour', exact: true }).click();
+  await page.locator('[value="roue-astrologique"]').check();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(page.getByRole('button', { name: `${dayLabel(roue)}, disponible` })).toBeVisible();
+  await page.waitForTimeout(1100);
+  await expect(page.getByRole('button', { name: `${dayLabel(roue)}, disponible` })).toBeVisible();
+  await expect(page.getByRole('button', { name: `${dayLabel(day)}, disponible` })).toHaveCount(0);
 });
 test('Slot conflict returns to calendar and preserves customer fields', async ({ page }) => {
   await mockSlots(page);
@@ -100,6 +220,7 @@ test('Slot conflict returns to calendar and preserves customer fields', async ({
   await expect(page.locator('[data-step="2"]')).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Créneau indisponible');
   await expect(page.locator('#booking-confirmed')).toBeHidden();
+  await openDay(page).click();
   await page.locator('[name="startAt"]').check(); await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(page.getByLabel('Adresse e-mail')).toHaveValue('elise@example.test');
 });
@@ -125,15 +246,11 @@ test('Keyboard selection and forward navigation move focus to current heading', 
   await page.keyboard.press('Enter'); await expect(page.locator('#step-2-title')).toBeFocused();
   await accessible(page);
 });
-test('Invalid date stops loading; invalid email keeps the customer on the coordinates step', async ({ page }) => {
+test('Invalid email keeps the customer on the coordinates step', async ({ page }) => {
   await mockSlots(page);
   await page.goto('/reservation?offre=tarot-solo');
   await page.getByRole('button', { name: 'Continuer' }).click();
-  await page.getByLabel('Votre date').fill('');
-  await expect(page.locator('#booking-slots')).toHaveAttribute('aria-busy', 'false');
-  await expect(page.locator('#slots-status')).toContainText('Choisissez une date valide');
-  await expect(page.getByRole('button', { name: 'Continuer' })).toBeDisabled();
-  await page.getByLabel('Votre date').fill('2030-07-01');
+  await openDay(page).click();
   await page.locator('[name="startAt"]').check();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await page.getByLabel('Prénom', { exact: true }).fill('Test');
@@ -147,6 +264,9 @@ test('Invalid date stops loading; invalid email keeps the customer on the coordi
 });
 test('API rejects invalid and cross-origin submissions; unavailable backend is never success', async ({ request }) => {
   expect((await request.get('/api/reservations?service=constructor&day=2030-07-01')).status()).toBe(400);
+  expect((await request.get('/api/reservations?service=constructor')).status()).toBe(400);
+  expect((await request.get('/api/reservations?service=tarot-solo&day=')).status()).toBe(400);
+  expect((await request.get('/api/reservations?service=tarot-solo')).status()).toBe(503);
   expect((await request.get('/api/reservations?service=tarot-solo&day=2030-02-30')).status()).toBe(400);
   expect((await request.get('/api/reservations?service=tarot-solo&day=2030-07-01')).status()).toBe(503);
   expect((await request.post('/api/reservations', { data: {}, headers: { Origin: 'https://other.example' } })).status()).toBe(403);

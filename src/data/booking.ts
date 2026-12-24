@@ -13,9 +13,7 @@ export function isBookingService(value: string | null | undefined): value is Boo
 
 export const paymentOnSite = reservation.paymentOnSite;
 
-export function parisDay(value = new Date()) {
-  return value.toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
-}
+export { parisDay } from '../lib/calendar';
 
 export function isBookingDay(value: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T12:00:00Z`)) &&

@@ -170,10 +170,11 @@ export interface PresseContent {
 export interface ReservationContent {
   intro: { eyebrow: string; title: string };
   noscript: { beforeLink: string; contactHref: string; link: string; afterLink: string };
+  closed: { title: string; description: string; href: string; link: string; otherService: string };
   progress: { ariaLabel: string; labels: string[] };
   steps: {
     service: { eyebrow: string; title: string; legend: string; servicePrefix: string; selectedLabel: string };
-    date: { eyebrow: string; title: string; dateLabel: string; slotsLegend: string };
+    date: { eyebrow: string; title: string; dateLabel: string; calendar: { previous: string; next: string; available: string }; slotsLegend: string };
     details: {
       eyebrow: string;
       title: string;
@@ -190,7 +191,6 @@ export interface ReservationContent {
   paymentOnSite: string;
   confirmation: { eyebrow: string; title: string; questionHref: string; questionLink: string };
   messages: {
-    invalidDate: string;
     searchingSlots: string;
     availabilityUnavailable: string;
     availableSlot: string;

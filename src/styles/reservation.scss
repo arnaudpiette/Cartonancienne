@@ -8,7 +8,6 @@
   :is(input, button, a):focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   h2:focus { outline: none; }
   input { font-size: 18px; width: 100%; }
-  input[type='date'] { width: min(100%, 320px); margin: 10px 0 20px; min-width: 0; }
   input[aria-invalid='true'] { border: 2px solid #8a2626; }
   label { line-height: 1.5; }
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -40,6 +39,10 @@
   button { min-height: 48px; font-size: 11px; line-height: 1.6; }
   button:disabled { opacity: .5; cursor: not-allowed; }
   button.booking-secondary { background: white; color: var(--ink); }
+  .booking-link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 20px; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); font: 11px/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .booking-link:hover { background: transparent; color: var(--ink); }
+  .booking-closed .booking-note { font-size: 20px; max-width: 34em; }
+  .booking-closed-actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 20px 0; }
   .booking-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 12px; margin-bottom: 26px; }
   .booking-slot { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; border: 1px solid var(--ink); padding: 10px; font-size: 12px; cursor: pointer;
     input { width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; accent-color: var(--ink); }

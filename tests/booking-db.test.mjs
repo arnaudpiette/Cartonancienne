@@ -12,12 +12,17 @@ test('Isolated PostgreSQL: migrations, RLS, conflicts, retries, DST and outbox',
   const admin = new pg.Client(connection); await admin.connect();
   await admin.query(`create database ${database}`);
   const pool = new pg.Pool({ ...connection, database });
-  t.after(async () => { await pool.end(); await admin.query(`drop database ${database} with (force)`); await admin.end(); });
+  t.after(async () => {
+    await pool.end();
+    // pool.end() rend la main avant la fermeture côté serveur : une suppression forcée couperait ces connexions en erreur.
+    for (let i = 0; i < 50 && (await admin.query('select 1 from pg_stat_activity where datname=$1', [database])).rowCount; i++) await new Promise(resolve => setTimeout(resolve, 20));
+    await admin.query(`drop database ${database} with (force)`); await admin.end();
+  });
   await pool.query(`do $$ begin if not exists(select from pg_roles where rolname='anon') then create role anon; end if; if not exists(select from pg_roles where rolname='authenticated') then create role authenticated; end if; end $$;
     create schema auth;
     create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
     grant usage on schema auth to public; grant execute on function auth.jwt() to public;`);
-  for (const name of ['002_booking_agenda.sql', '003_fix_booking_slot_ambiguity.sql', '004_fix_agenda_admin_grants.sql', '005_fix_agenda_move_ambiguity.sql', '006_notification_delivery_outbox.sql', '009_booking_request_idempotency.sql', '20261111222342_keep_legacy_booking_rpc_during_rollout.sql', '20261112000222_notification_email_event_timestamp.sql']) {
+  for (const name of ['002_booking_agenda.sql', '003_fix_booking_slot_ambiguity.sql', '004_fix_agenda_admin_grants.sql', '005_fix_agenda_move_ambiguity.sql', '006_notification_delivery_outbox.sql', '009_booking_request_idempotency.sql', '20261111222342_keep_legacy_booking_rpc_during_rollout.sql', '20261112000222_notification_email_event_timestamp.sql', '20261224090000_booking_calendar.sql']) {
     await pool.query(await readFile(new URL(`../supabase/migrations/${name}`, import.meta.url), 'utf8'));
   }
   // Portfolio migrations 001, 007 and 008 are outside this isolated booking fixture.
@@ -89,5 +94,95 @@ test('Isolated PostgreSQL: migrations, RLS, conflicts, retries, DST and outbox',
     assert.equal((await pool.query('select status from public.appointments where id=$1', [booked.id])).rows[0].status, 'cancelled');
     assert.deepEqual((await pool.query('select event from public.booking_notifications where appointment_id=$1 order by created_at', [booked.id])).rows.map(row => row.event), ['confirmed', 'changed', 'cancelled']);
     assert.equal((await asRole('authenticated', 'select * from public.appointments', [], { app_metadata: { role: 'admin' } })).rows.length, 3);
+  });
+  // Calendrier : jours relatifs à aujourd’hui (Paris), indépendants des plages 2030 ci-dessus.
+  const dayAt = (offset) => { const d = new Date(`${new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' })}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); };
+  const range = (start, end) => ({ start, end });
+  const asAdmin = (sql, values) => asRole('authenticated', sql, values, { app_metadata: { role: 'admin' } });
+  const replace = (days, ranges) => asAdmin('select public.admin_replace_days($1::date[], $2::jsonb)', [days, JSON.stringify(ranges)]);
+  const openDays = async (service, from = dayAt(0), to = dayAt(190)) => (await asRole('anon', 'select day::text from public.public_available_days($1,$2,$3) order by day', [service, from, to])).rows.map(row => row.day);
+  const windowsOn = async (day) => (await pool.query("select to_char(start_at at time zone 'Europe/Paris','HH24:MI') || '-' || to_char(end_at at time zone 'Europe/Paris','HH24:MI') as w from public.availability_windows where (start_at at time zone 'Europe/Paris')::date=$1 order by start_at", [day])).rows.map(row => row.w);
+  const appoint = (day, start, end, status = 'confirmed') => pool.query("insert into public.appointments(service_slug,customer_name,customer_email,start_at,end_at,status) values('tarot-solo','Test','t@example.test',($1::date+$2::time) at time zone 'Europe/Paris',($1::date+$3::time) at time zone 'Europe/Paris',$4)", [day, start, end, status]);
+
+  await t.test('Open days depend on the duration of the chosen reading', async () => {
+    await replace([dayAt(20)], [range('10:00', '11:00')]);
+    assert.deepEqual(await openDays('tarot-solo'), [dayAt(20)]);
+    assert.deepEqual(await openDays('roue-astrologique'), []);
+  });
+  await t.test('A fully booked day is not open', async () => {
+    await replace([dayAt(21)], [range('10:00', '11:00')]);
+    assert.ok((await openDays('tarot-solo')).includes(dayAt(21)));
+    await appoint(dayAt(21), '10:00', '11:00');
+    assert.ok(!(await openDays('tarot-solo')).includes(dayAt(21)));
+  });
+  await t.test('Today is not open once its last start time has passed', async () => {
+    const { rows: [{ id }] } = await pool.query("insert into public.availability_windows(start_at,end_at,kind) values(now()-interval '3 hours',now()+interval '30 minutes','open') returning id");
+    assert.ok(!(await openDays('tarot-solo')).includes(dayAt(0)));
+    await pool.query('delete from public.availability_windows where id=$1', [id]);
+  });
+  await t.test('Past days are never listed and the period is capped', async () => {
+    await pool.query("insert into public.availability_windows(start_at,end_at,kind) values(now()-interval '3 days',now()-interval '2 days 12 hours','open')");
+    assert.ok((await openDays('tarot-solo', dayAt(-10), dayAt(100))).every(day => day >= dayAt(0)));
+    await assert.rejects(openDays('tarot-solo', dayAt(0), dayAt(191)), /invalid_range/);
+  });
+  await t.test('Only administrators can replace the hours of a day', async () => {
+    const args = [[dayAt(22)], '[]'];
+    await assert.rejects(asRole('anon', 'select public.admin_replace_days($1::date[], $2::jsonb)', args), /permission denied/);
+    await assert.rejects(asRole('authenticated', 'select public.admin_replace_days($1::date[], $2::jsonb)', args), /forbidden/);
+  });
+  await t.test('Saving replaces the hours of the chosen days only; an empty list closes the day', async () => {
+    await replace([dayAt(23), dayAt(24)], [range('10:00', '13:00'), range('14:00', '18:00')]);
+    assert.deepEqual(await windowsOn(dayAt(23)), ['10:00-13:00', '14:00-18:00']);
+    await pool.query("insert into public.availability_windows(start_at,end_at,kind) values(($1::date+time '10:00') at time zone 'Europe/Paris',($1::date+time '11:00') at time zone 'Europe/Paris','blocked')", [dayAt(23)]);
+    await replace([dayAt(23)], [range('10:00', '13:00')]);
+    assert.deepEqual(await windowsOn(dayAt(23)), ['10:00-13:00']);
+    assert.deepEqual(await windowsOn(dayAt(24)), ['10:00-13:00', '14:00-18:00']);
+    await replace([dayAt(23)], []);
+    assert.deepEqual(await windowsOn(dayAt(23)), []);
+  });
+  await t.test('Invalid hours, empty day lists and past days are rejected', async () => {
+    for (const ranges of [[range('10:15', '11:30')], [range('11:00', '11:00')], [range('12:00', '11:00')], [range('10:00', '12:00'), range('11:30', '13:00')],
+      [range('08:00', '09:00'), range('10:00', '11:00'), range('12:00', '13:00')], [range('abc', '11:00')], [{ start: '10:00' }], { start: '10:00' }, null]) {
+      await assert.rejects(replace([dayAt(25)], ranges), /invalid_range/, JSON.stringify(ranges));
+    }
+    await assert.rejects(replace([], [range('10:00', '11:00')]), /invalid_range/);
+    await assert.rejects(replace([dayAt(-1)], [range('10:00', '11:00')]), /past_day/);
+  });
+  await t.test('A confirmed appointment blocks incompatible hours and the whole repetition is undone', async () => {
+    const days = [30, 37, 44, 51, 58].map(dayAt);
+    await replace(days, [range('10:00', '13:00')]);
+    await appoint(days[2], '10:00', '11:30');
+    await assert.rejects(replace([days[2]], [range('10:00', '11:00')]), new RegExp(`booking_conflict:${days[2]}`));
+    await assert.rejects(replace([days[2]], []), new RegExp(`booking_conflict:${days[2]}`));
+    await assert.rejects(replace(days, [range('14:00', '18:00')]), new RegExp(`booking_conflict:${days[2]}`));
+    for (const day of days) assert.deepEqual(await windowsOn(day), ['10:00-13:00']);
+    await replace([days[2]], [range('10:00', '11:30')]);
+    assert.deepEqual(await windowsOn(days[2]), ['10:00-11:30']);
+  });
+  await t.test('A cancelled appointment does not block a change', async () => {
+    await replace([dayAt(31)], [range('10:00', '13:00')]);
+    await appoint(dayAt(31), '10:00', '11:00', 'cancelled');
+    await replace([dayAt(31)], []);
+    assert.deepEqual(await windowsOn(dayAt(31)), []);
+  });
+  await t.test('A window spanning midnight is refused rather than truncated', async () => {
+    await pool.query("insert into public.availability_windows(start_at,end_at,kind) values(($1::date+time '22:00') at time zone 'Europe/Paris',($1::date+interval '1 day 2 hours') at time zone 'Europe/Paris','open')", [dayAt(70)]);
+    for (const day of [dayAt(70), dayAt(71)]) await assert.rejects(replace([day], [range('10:00', '11:00')]), new RegExp(`window_spans_days:${day}`));
+  });
+  await t.test('Hours stay in Paris time on the day clocks change', async () => {
+    await replace(['2031-03-30'], [range('10:00', '13:00')]);
+    const { rows } = await asRole('anon', "select to_char(start_at at time zone 'Europe/Paris','HH24:MI') as local from public.public_available_slots('tarot-solo','2031-03-30')");
+    assert.deepEqual(rows.map(row => row.local), ['10:00', '10:30', '11:00', '11:30', '12:00']);
+  });
+  await t.test('Three years of history do not slow the calendar down', async () => {
+    await pool.query("delete from public.availability_windows");
+    await pool.query(`insert into public.availability_windows(start_at,end_at,kind)
+      select (d + s) at time zone 'Europe/Paris', (d + e) at time zone 'Europe/Paris', 'open'
+      from (select ((now() at time zone 'Europe/Paris')::date + n) as d from generate_series(-1095, 60) n) days, (values (time '10:00', time '13:00'), (time '14:00', time '18:00')) hours(s, e)`);
+    await pool.query('analyze public.availability_windows');
+    const started = performance.now();
+    assert.equal((await openDays('tarot-solo', dayAt(1), dayAt(180))).length, 60);
+    const elapsed = performance.now() - started;
+    assert.ok(elapsed < 1000, `${Math.round(elapsed)} ms`);
   });
 });

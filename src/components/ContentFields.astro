@@ -9,6 +9,7 @@ const { value, path, name, depth = 0 } = Astro.props;
 
 const HIDDEN = new Set(['slug', 'motif', 'contactMotif', 'finalContactMotif', 'external', 'videoSrc']);
 const LABELS: Record<string, string> = {
+  closed: 'Message quand rien n’est ouvert', otherService: 'Bouton « autre tirage »', calendar: 'Calendrier', previous: 'Flèche mois précédent (accessibilité)', next: 'Flèche mois suivant (accessibilité)', available: 'Jour libre (accessibilité)',
   eyebrow: 'Surtitre', title: 'Titre', description: 'Texte', paragraphs: 'Paragraphes', paragraph: 'Paragraphe', link: 'Texte du lien', label: 'Libellé',
   caption: 'Légende', intro: 'Introduction', hero: 'Haut de page', titleLines: 'Lignes du grand titre', scrollLabel: 'Lien « entrer »', eggAlt: 'Description de l’œuf (accessibilité)',
   gallery: 'Galerie', splitLinks: 'Blocs Tarot / Illustration / Ateliers', tarot: 'Tarot', illustrations: 'Illustration', workshops: 'Ateliers', about: 'Bloc « Bonjour »',

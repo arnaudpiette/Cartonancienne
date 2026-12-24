@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { isBookingDay, isBookingService, parisDay } from '../../data/booking';
 import { validateBooking } from '../../lib/booking-validation';
+import { availableDays } from '../../lib/availability';
 import { deliverBookingNotification } from '../../lib/booking-delivery';
 import { supabaseServer } from '../../lib/supabase';
 
@@ -10,6 +11,12 @@ const json = (data: unknown, status = 200) => new Response(JSON.stringify(data),
 
 export const GET: APIRoute = async ({ request, cookies, url }) => {
   const service = url.searchParams.get('service');
+  // Sans « day » : les jours libres du calendrier. Avec « day » : les horaires de ce jour.
+  if (!url.searchParams.has('day')) {
+    if (!isBookingService(service)) return json({ error: 'Choisissez un tirage valide.' }, 400);
+    const days = await availableDays(supabaseServer(cookies, request), service);
+    return days ? json({ days }) : json({ error: 'Impossible de consulter les disponibilités. Veuillez réessayer.' }, 503);
+  }
   const day = url.searchParams.get('day') || '';
   if (!isBookingService(service) || !isBookingDay(day) || day < parisDay()) return json({ error: 'Choisissez un tirage et une date valides.' }, 400);
   const client = supabaseServer(cookies, request);
